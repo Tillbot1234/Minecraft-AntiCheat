@@ -21,7 +21,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         this.detectionEngine = new DetectionEngine(false);
-        this.movementDetector = new MovementDetector(0.75, 0.65, 3);
+        this.movementDetector = new MovementDetector(0.36, 0.65, 3);
         this.reachDetector = new ReachDetector(3);
         this.aiCore = new AiCore(detectionEngine);
         this.aiChatListener = new AiChatListener(this, aiCore);
