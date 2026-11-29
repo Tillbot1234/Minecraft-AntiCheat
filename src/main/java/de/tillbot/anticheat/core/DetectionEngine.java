@@ -43,7 +43,7 @@ public final class DetectionEngine {
         PlayerState state = players.computeIfAbsent(playerId, ignored -> new PlayerState());
         decay(state, now);
 
-        double points = signal.getSeverity() * signal.getConfidence() / 100.0;
+        double points = signal.getSeverity() * signal.getConfidence();
         points = Math.min(MAX_POINTS_PER_SIGNAL, points);
         state.score = Math.min(100.0, state.score + points);
         state.evidenceCount++;
