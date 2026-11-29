@@ -8,49 +8,27 @@ version = '0.1.0'
 
 repositories {
     mavenCentral()
-    maven {
-        url = 'https://repo.papermc.io/repository/maven-public/'
-    }
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://maven.citizensnpcs.co/repo' }
 }
 
 dependencies {
     // Paper API is provided by the server at runtime.
     compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
-    // Gson is bundled into the plugin JAR so the runtime does not depend on Paper's internal libraries.
+    // Citizens is an optional server-side dependency; never bundle Citizens classes into this plugin.
+    compileOnly('net.citizensnpcs:citizens-main:2.0.44-SNAPSHOT') {
+        exclude group: '*', module: '*'
+    }
     implementation 'com.google.code.gson:gson:2.13.2'
 
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 25
-}
-
-test {
-    useJUnitPlatform()
-}
-
-shadowJar {
-    archiveClassifier = ''
-    relocate 'com.google.gson', 'de.tillbot.anticheat.libs.gson'
-}
-
-tasks.jar {
-    enabled = false
-}
-
-tasks.build {
-    dependsOn tasks.shadowJar
-}
-
-processResources {
-    filteringCharset = 'UTF-8'
-}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+test { useJUnitPlatform() }
+shadowJar { archiveClassifier = ''; relocate 'com.google.gson', 'de.tillbot.anticheat.libs.gson' }
+tasks.jar { enabled = false }
+tasks.build { dependsOn tasks.shadowJar }
+processResources { filteringCharset = 'UTF-8' }
