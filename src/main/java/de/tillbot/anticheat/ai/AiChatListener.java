@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Offline-only bot chat. No external API, key, network call, or usage charge. */
@@ -81,9 +82,17 @@ public final class AiChatListener implements Listener {
             if (!plugin.isEnabled()) return;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (!plugin.isEnabled() || !sender.isOnline()) return;
-                Bukkit.broadcastMessage("[" + botName + "] " + reply);
+                // Keep addressed bot conversations private; never broadcast a player's chat context.
+                sender.sendMessage("[" + botName + "] " + reply);
             });
         });
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        UUID playerId = event.getPlayer().getUniqueId();
+        conversations.forget(playerId);
+        lastResponseAt.remove(playerId);
     }
 
     public void shutdown() { replyExecutor.shutdownNow(); }
