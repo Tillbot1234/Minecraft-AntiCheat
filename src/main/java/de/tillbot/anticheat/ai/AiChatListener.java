@@ -5,6 +5,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,19 +16,26 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Handles direct bot mentions and short, player-specific follow-up conversations. */
+/** Handles bot mentions and short follow-up conversations without blocking the server thread. */
 public final class AiChatListener implements Listener {
     private static final long RESPONSE_COOLDOWN_MILLIS = 1500L;
     private static final long FOLLOW_UP_WINDOW_MILLIS = 45_000L;
     private final JavaPlugin plugin;
     private final AiCore aiCore;
-    private final BasicChatResponder responder = new BasicChatResponder();
+    private final OpenAiResponsesClient languageModel;
+    private final BasicChatResponder fallback = new BasicChatResponder();
     private final ConversationMemory conversations = new ConversationMemory();
     private final Map<UUID, Long> lastResponseAt = new ConcurrentHashMap<>();
+    private final ExecutorService modelExecutor = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "MinecraftAntiCheat-AI");
+        thread.setDaemon(true);
+        return thread;
+    });
 
-    public AiChatListener(JavaPlugin plugin, AiCore aiCore) {
+    public AiChatListener(JavaPlugin plugin, AiCore aiCore, OpenAiResponsesClient languageModel) {
         this.plugin = plugin;
         this.aiCore = aiCore;
+        this.languageModel = languageModel;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -46,23 +56,44 @@ public final class AiChatListener implements Listener {
             if (bot == null) return;
         }
 
-        final AiBotProfile selectedBot = bot;
-        final String cleanPrompt = prompt;
-        final UUID senderId = sender.getUniqueId();
-        final long previous = lastResponseAt.getOrDefault(senderId, 0L);
-        if (now - previous < RESPONSE_COOLDOWN_MILLIS) return;
-        lastResponseAt.put(senderId, now);
+        UUID senderId = sender.getUniqueId();
+        AtomicBoolean allowed = new AtomicBoolean(false);
+        lastResponseAt.compute(senderId, (id, previous) -> {
+            if (previous == null || now - previous >= RESPONSE_COOLDOWN_MILLIS) {
+                allowed.set(true);
+                return now;
+            }
+            return previous;
+        });
+        if (!allowed.get()) return;
 
+        AiBotProfile selectedBot = bot;
+        String cleanPrompt = prompt;
         ChatMessage message = new ChatMessage(senderId, sender.getName(), cleanPrompt, Instant.now());
-        ChatIntent intent = aiCore.understandChat(message);
+        aiCore.understandChat(message);
         ConversationMemory.Context context = conversations.addUserMessage(senderId, selectedBot.getId(), cleanPrompt, now);
-        String reply = responder.createReply(selectedBot, intent, cleanPrompt, context.getRecentMessages());
-        conversations.addBotReply(senderId, reply, System.currentTimeMillis());
-        String botName = selectedBot.getDisplayName();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (sender.isOnline()) Bukkit.broadcastMessage("[" + botName + "] " + reply);
+        java.util.List<String> history = context.getRecentMessages();
+        modelExecutor.submit(() -> {
+            String reply;
+            try {
+                reply = languageModel.isConfigured()
+                        ? languageModel.generateReply(selectedBot, history)
+                        : fallback.createReply(selectedBot, aiCore.understandChat(message), cleanPrompt, history);
+            } catch (Exception exception) {
+                plugin.getLogger().warning("AI chat request failed; using offline fallback ("
+                        + exception.getClass().getSimpleName() + ").");
+                reply = fallback.createReply(selectedBot, aiCore.understandChat(message), cleanPrompt, history);
+            }
+            conversations.addBotReply(senderId, reply, System.currentTimeMillis());
+            String botName = selectedBot.getDisplayName();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (sender.isOnline() && !plugin.isEnabled()) return;
+                if (sender.isOnline()) Bukkit.broadcastMessage("[" + botName + "] " + reply);
+            });
         });
     }
+
+    public void shutdown() { modelExecutor.shutdownNow(); }
 
     private AiBotProfile findAddressedBot(String raw) {
         String lower = raw.toLowerCase(Locale.ROOT).trim();
@@ -76,9 +107,7 @@ public final class AiChatListener implements Listener {
     private String removeBotAddress(String raw, String name) {
         String value = raw.trim();
         if (value.startsWith("@")) value = value.substring(1);
-        if (value.length() >= name.length() && value.regionMatches(true, 0, name, 0, name.length())) {
-            value = value.substring(name.length());
-        }
+        if (value.length() >= name.length() && value.regionMatches(true, 0, name, 0, name.length())) value = value.substring(name.length());
         return value.replaceFirst("^[\\s:,-]+", "").trim();
     }
 
