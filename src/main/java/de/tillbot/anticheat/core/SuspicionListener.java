@@ -25,22 +25,25 @@ public final class SuspicionListener implements Listener {
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final MovementDetector movementDetector;
-    private final Set<String> protectedBotNames;
+    private final Set<String> protectedPlayerNames;
     private final Map<UUID, SamplePoint> previous = new HashMap<>();
 
     public SuspicionListener(JavaPlugin plugin, DetectionEngine engine, MovementDetector movementDetector, AiCore aiCore) {
         this.plugin = plugin;
         this.engine = engine;
         this.movementDetector = movementDetector;
-        this.protectedBotNames = aiCore.getBotProfiles().stream()
+        Set<String> protectedNames = aiCore.getBotProfiles().stream()
                 .map(profile -> profile.getDisplayName().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
+        // The server owner's account is trusted for anti-cheat scoring, but remains bannable by admins.
+        protectedNames.add("oskartillmann");
+        this.protectedPlayerNames = Set.copyOf(protectedNames);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (protectedBotNames.contains(player.getName().toLowerCase(Locale.ROOT))) {
+        if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))) {
             UUID botId = player.getUniqueId();
             previous.remove(botId);
             movementDetector.forget(botId);
