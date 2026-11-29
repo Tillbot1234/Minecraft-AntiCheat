@@ -7,13 +7,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Minimal server-side client for OpenAI's Responses API. Credentials are read only from the environment. */
 public final class OpenAiResponsesClient {
     private static final URI ENDPOINT = URI.create("https://api.openai.com/v1/responses");
-    private static final Pattern TEXT_FIELD = Pattern.compile("\\\"text\\\"\\s*:\\s*\\\"((?:\\\\\\\\.|[^\\\"\\\\\\\\])*)\\\"");
     private final String apiKey;
     private final String model;
     private final HttpClient httpClient;
@@ -68,15 +65,32 @@ public final class OpenAiResponsesClient {
     }
 
     static String extractOutputText(String json) {
-        Matcher matcher = TEXT_FIELD.matcher(json);
         StringBuilder result = new StringBuilder();
-        while (matcher.find()) {
+        int searchFrom = 0;
+        while (true) {
+            int key = json.indexOf("\"text\"", searchFrom);
+            if (key < 0) break;
+            int colon = json.indexOf(':', key + 6);
+            if (colon < 0) break;
+            int quote = colon + 1;
+            while (quote < json.length() && Character.isWhitespace(json.charAt(quote))) quote++;
+            if (quote >= json.length() || json.charAt(quote) != '\"') { searchFrom = colon + 1; continue; }
+            int valueStart = quote + 1;
+            int cursor = valueStart;
+            boolean escaped = false;
+            while (cursor < json.length()) {
+                char current = json.charAt(cursor);
+                if (current == '\"' && !escaped) break;
+                if (current == '\\\\' && !escaped) escaped = true; else escaped = false;
+                cursor++;
+            }
+            if (cursor >= json.length()) break;
             if (result.length() > 0) result.append(' ');
-            result.append(unescapeJson(matcher.group(1)));
+            result.append(unescapeJson(json.substring(valueStart, cursor)));
+            searchFrom = cursor + 1;
         }
         return result.toString();
     }
-
     private static String escapeJson(String value) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < value.length(); i++) {
