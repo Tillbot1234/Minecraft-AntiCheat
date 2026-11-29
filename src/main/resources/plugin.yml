@@ -8,14 +8,14 @@ softdepend: [Citizens]
 
 permissions:
   anticheat.bot.admin:
-    description: Grants the explicitly implemented moderation actions to an authorized AI bot identity.
+    description: Reserved permission node for future bot moderation features; currently used only for admin alerts.
     default: false
     children:
       anticheat.bot.vanish: true
       anticheat.bot.ban: true
   anticheat.bot.vanish:
-    description: Allows an authorized AI bot identity to use the plugin's vanish feature.
+    description: Reserved for a future vanish command; no vanish command is currently implemented.
     default: false
   anticheat.bot.ban:
-    description: Allows an authorized AI bot identity to use the plugin's ban feature.
+    description: Reserved for a future ban command; no bot-issued ban command is currently implemented.
     default: false
