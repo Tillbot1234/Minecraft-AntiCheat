@@ -50,8 +50,9 @@ public final class SuspicionListener implements Listener {
         long nowMillis = System.currentTimeMillis();
         SamplePoint last = previous.put(id, new SamplePoint(to.clone(), nowMillis));
         if (last == null || !last.location.getWorld().equals(to.getWorld())) return;
-        double elapsedSeconds = Math.max(0.05, (nowMillis - last.timeMillis) / 1000.0);
-        double horizontalSpeed = horizontalDistance / elapsedSeconds;
+        double elapsedTicks = Math.max(1.0, (nowMillis - last.timeMillis) / 50.0);
+        // Normalize to a 50 ms server tick so ordinary walking is not mistaken for speed hacks.
+        double horizontalSpeed = horizontalDistance / elapsedTicks;
         boolean speedEffect = player.hasPotionEffect(PotionEffectType.SPEED);
         boolean levitating = player.hasPotionEffect(PotionEffectType.LEVITATION);
         boolean velocityAffected = player.getVelocity().lengthSquared() > 0.04;
