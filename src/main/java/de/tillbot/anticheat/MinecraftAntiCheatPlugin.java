@@ -3,6 +3,8 @@ package de.tillbot.anticheat;
 import de.tillbot.anticheat.ai.AiChatListener;
 import de.tillbot.anticheat.ai.AiCore;
 import de.tillbot.anticheat.ai.CitizensNpcManager;
+import de.tillbot.anticheat.core.BehaviorPatternDetector;
+import de.tillbot.anticheat.core.BehaviorSuspicionListener;
 import de.tillbot.anticheat.core.CombatSuspicionListener;
 import de.tillbot.anticheat.core.DetectionEngine;
 import de.tillbot.anticheat.core.MovementDetector;
@@ -15,6 +17,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     private DetectionEngine detectionEngine;
     private MovementDetector movementDetector;
     private ReachDetector reachDetector;
+    private BehaviorPatternDetector behaviorPatternDetector;
     private AiCore aiCore;
     private AiChatListener aiChatListener;
     private CitizensNpcManager npcManager;
@@ -40,6 +43,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
                 getConfig().getInt("anti-cheat.movement.required-samples", 3));
         this.reachDetector = new ReachDetector(
                 getConfig().getInt("anti-cheat.reach.required-outliers", 3));
+        this.behaviorPatternDetector = new BehaviorPatternDetector();
         this.aiCore = new AiCore(detectionEngine);
         this.aiChatListener = new AiChatListener(this, aiCore);
         getServer().getPluginManager().registerEvents(aiChatListener, this);
@@ -47,6 +51,8 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
                 new SuspicionListener(this, detectionEngine, movementDetector, aiCore), this);
         getServer().getPluginManager().registerEvents(
                 new CombatSuspicionListener(this, detectionEngine, reachDetector), this);
+        getServer().getPluginManager().registerEvents(
+                new BehaviorSuspicionListener(this, detectionEngine, behaviorPatternDetector), this);
         this.adminCommand = new AdminCommand(this);
         getServer().getPluginManager().registerEvents(adminCommand, this);
         if (getCommand("mca") != null) {
@@ -56,7 +62,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
 
         getLogger().info("Offline Minecraft-AntiCheat enabled: no API key, external AI API, or API charges.");
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
-        getLogger().info("Movement and player-vs-player reach suspicion monitoring is connected to server-side events.");
+        getLogger().info("Movement, reach, arm-swing rate, multi-target combat and underfoot placement monitoring enabled.");
         getLogger().info("Anti-cheat thresholds loaded from config.yml; automatic bans remain disabled.");
         getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
         if (getServer().getPluginManager().isPluginEnabled("Citizens")) {
@@ -83,5 +89,6 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     public DetectionEngine getDetectionEngine() { return detectionEngine; }
     public MovementDetector getMovementDetector() { return movementDetector; }
     public ReachDetector getReachDetector() { return reachDetector; }
+    public BehaviorPatternDetector getBehaviorPatternDetector() { return behaviorPatternDetector; }
     public AiCore getAiCore() { return aiCore; }
 }
