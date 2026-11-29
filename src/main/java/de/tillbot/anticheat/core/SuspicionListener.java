@@ -26,16 +26,18 @@ public final class SuspicionListener implements Listener {
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final MovementDetector movementDetector;
+    private final PendingAlertQueue pendingAlerts;
     private final Set<String> protectedPlayerNames;
     private final Set<UUID> protectedPlayerIds;
     private final double minimumTps;
     private final Map<UUID, SamplePoint> previous = new HashMap<>();
 
     public SuspicionListener(JavaPlugin plugin, DetectionEngine engine,
-                             MovementDetector movementDetector, AiCore aiCore) {
+                             MovementDetector movementDetector, AiCore aiCore, PendingAlertQueue pendingAlerts) {
         this.plugin = plugin;
         this.engine = engine;
         this.movementDetector = movementDetector;
+        this.pendingAlerts = pendingAlerts;
         this.minimumTps = plugin.getConfig().getDouble("anti-cheat.minimum-tps", 17.0);
         Set<String> protectedNames = aiCore.getBotProfiles().stream()
                 .map(profile -> profile.getDisplayName().toLowerCase(Locale.ROOT))
@@ -121,6 +123,7 @@ public final class SuspicionListener implements Listener {
                 + " (Score " + Math.round(result.getSuspicionScore()) + "/100, Belege "
                 + result.getEvidenceCount() + "). Bitte manuell prüfen; keine automatische Strafe.";
         plugin.getLogger().warning(message);
+        pendingAlerts.notifyOwner(message);
         Bukkit.getOnlinePlayers().stream()
                 .filter(p -> p.hasPermission("anticheat.bot.admin"))
                 .forEach(p -> p.sendMessage(message));
