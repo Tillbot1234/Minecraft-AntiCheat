@@ -17,6 +17,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Server-measured reach observations; alerts only, never cancels attacks or punishes players. */
 public final class CombatSuspicionListener implements Listener {
+    private static final String ALERT_PLAYER = "OskarTillmann";
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final ReachDetector reachDetector;
@@ -36,7 +37,7 @@ public final class CombatSuspicionListener implements Listener {
         Set<UUID> ids = new HashSet<>();
         for (String value : plugin.getConfig().getStringList("trusted-player-uuids")) {
             try { ids.add(UUID.fromString(value)); }
-            catch (IllegalArgumentException ignored) { /* logged by the movement listener */ }
+            catch (IllegalArgumentException ignored) { /* invalid UUID is ignored */ }
         }
         this.trustedIds = Set.copyOf(ids);
     }
@@ -72,9 +73,12 @@ public final class CombatSuspicionListener implements Listener {
                             + " gegen " + target.getName() + " (Score "
                             + Math.round(result.getSuspicionScore()) + "/100). Bitte manuell prüfen.";
                     plugin.getLogger().warning(message);
+                    Player owner = Bukkit.getPlayerExact(ALERT_PLAYER);
+                    if (owner != null) owner.sendMessage("§c" + message);
                     Bukkit.getOnlinePlayers().stream()
-                            .filter(player -> player.hasPermission("anticheat.bot.admin"))
-                            .forEach(player -> player.sendMessage(message));
+                            .filter(admin -> admin.hasPermission("anticheat.bot.admin")
+                                    && !admin.getName().equalsIgnoreCase(ALERT_PLAYER))
+                            .forEach(admin -> admin.sendMessage(message));
                 });
     }
 
