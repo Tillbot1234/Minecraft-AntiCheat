@@ -8,6 +8,7 @@ import de.tillbot.anticheat.core.BehaviorSuspicionListener;
 import de.tillbot.anticheat.core.CombatSuspicionListener;
 import de.tillbot.anticheat.core.DetectionEngine;
 import de.tillbot.anticheat.core.MovementDetector;
+import de.tillbot.anticheat.core.PendingAlertQueue;
 import de.tillbot.anticheat.core.ReachDetector;
 import de.tillbot.anticheat.core.SuspicionListener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -18,6 +19,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     private MovementDetector movementDetector;
     private ReachDetector reachDetector;
     private BehaviorPatternDetector behaviorPatternDetector;
+    private PendingAlertQueue pendingAlertQueue;
     private AiCore aiCore;
     private AiChatListener aiChatListener;
     private CitizensNpcManager npcManager;
@@ -37,6 +39,8 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         saveConfig();
 
         this.detectionEngine = new DetectionEngine(false);
+        this.pendingAlertQueue = new PendingAlertQueue(this);
+        getServer().getPluginManager().registerEvents(pendingAlertQueue, this);
         this.movementDetector = new MovementDetector(
                 getConfig().getDouble("anti-cheat.movement.max-horizontal-speed", 0.36),
                 getConfig().getDouble("anti-cheat.movement.max-vertical-rise", 0.65),
@@ -48,11 +52,11 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         this.aiChatListener = new AiChatListener(this, aiCore);
         getServer().getPluginManager().registerEvents(aiChatListener, this);
         getServer().getPluginManager().registerEvents(
-                new SuspicionListener(this, detectionEngine, movementDetector, aiCore), this);
+                new SuspicionListener(this, detectionEngine, movementDetector, aiCore, pendingAlertQueue), this);
         getServer().getPluginManager().registerEvents(
-                new CombatSuspicionListener(this, detectionEngine, reachDetector), this);
+                new CombatSuspicionListener(this, detectionEngine, reachDetector, pendingAlertQueue), this);
         getServer().getPluginManager().registerEvents(
-                new BehaviorSuspicionListener(this, detectionEngine, behaviorPatternDetector), this);
+                new BehaviorSuspicionListener(this, detectionEngine, behaviorPatternDetector, pendingAlertQueue), this);
         this.adminCommand = new AdminCommand(this);
         getServer().getPluginManager().registerEvents(adminCommand, this);
         if (getCommand("mca") != null) {
@@ -90,5 +94,6 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     public MovementDetector getMovementDetector() { return movementDetector; }
     public ReachDetector getReachDetector() { return reachDetector; }
     public BehaviorPatternDetector getBehaviorPatternDetector() { return behaviorPatternDetector; }
+    public PendingAlertQueue getPendingAlertQueue() { return pendingAlertQueue; }
     public AiCore getAiCore() { return aiCore; }
 }
