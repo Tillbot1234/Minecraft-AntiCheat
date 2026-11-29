@@ -19,7 +19,6 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     private AiChatListener aiChatListener;
     private CitizensNpcManager npcManager;
     private AdminCommand adminCommand;
-    private AdminCommand adminCommand;
 
     @Override
     public void onEnable() {
@@ -48,7 +47,6 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
         getLogger().info("Movement and player-vs-player reach suspicion monitoring is connected to server-side events.");
         getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
-        getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
         if (getServer().getPluginManager().isPluginEnabled("Citizens")) {
             try {
                 this.npcManager = new CitizensNpcManager(this, aiCore, aiChatListener);
@@ -66,7 +64,6 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (npcManager != null) npcManager.save();
-        if (adminCommand != null) adminCommand.restoreAll();
         if (adminCommand != null) adminCommand.restoreAll();
         if (aiChatListener != null) aiChatListener.shutdown();
     }
