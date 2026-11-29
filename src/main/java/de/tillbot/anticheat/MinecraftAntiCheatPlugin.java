@@ -19,6 +19,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     private AiChatListener aiChatListener;
     private CitizensNpcManager npcManager;
     private AdminCommand adminCommand;
+    private AdminCommand adminCommand;
 
     @Override
     public void onEnable() {
@@ -34,10 +35,19 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(aiChatListener, this);
         getServer().getPluginManager().registerEvents(
                 new SuspicionListener(this, detectionEngine, movementDetector, aiCore), this);
+        getServer().getPluginManager().registerEvents(
+                new CombatSuspicionListener(this, detectionEngine, reachDetector), this);
+        this.adminCommand = new AdminCommand(this);
+        getServer().getPluginManager().registerEvents(adminCommand, this);
+        if (getCommand("mca") != null) {
+            getCommand("mca").setExecutor(adminCommand);
+            getCommand("mca").setTabCompleter(adminCommand);
+        }
 
         getLogger().info("Offline Minecraft-AntiCheat enabled: no API key, external AI API, or API charges.");
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
         getLogger().info("Movement and player-vs-player reach suspicion monitoring is connected to server-side events.");
+        getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
         getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
         if (getServer().getPluginManager().isPluginEnabled("Citizens")) {
             try {
@@ -56,6 +66,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (npcManager != null) npcManager.save();
+        if (adminCommand != null) adminCommand.restoreAll();
         if (adminCommand != null) adminCommand.restoreAll();
         if (aiChatListener != null) aiChatListener.shutdown();
     }
