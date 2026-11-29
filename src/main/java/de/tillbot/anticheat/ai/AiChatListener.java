@@ -85,6 +85,7 @@ public final class AiChatListener implements Listener {
             }
             conversations.addBotReply(senderId, reply, System.currentTimeMillis());
             String botName = selectedBot.getDisplayName();
+            if (!plugin.isEnabled()) return;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (!plugin.isEnabled() || !sender.isOnline()) return;
                 Bukkit.broadcastMessage("[" + botName + "] " + reply);
