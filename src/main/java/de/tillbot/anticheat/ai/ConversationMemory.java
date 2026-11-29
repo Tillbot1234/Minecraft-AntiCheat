@@ -15,6 +15,9 @@ public final class ConversationMemory {
 
     public Context get(UUID playerId) { return contexts.get(playerId); }
 
+    /** Drops transient chat state when a player leaves the server. */
+    public void forget(UUID playerId) { contexts.remove(playerId); }
+
     public void startConversation(UUID playerId, String botId, long now) {
         contexts.put(playerId, new Context(botId, now, new ArrayDeque<>()));
     }
