@@ -22,15 +22,17 @@ public final class BehaviorSuspicionListener implements Listener {
     private static final String ALERT_PLAYER = "OskarTillmann";
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
+    private final PendingAlertQueue pendingAlerts;
     private final BehaviorPatternDetector detector;
     private final Set<String> trustedNames;
     private final Set<UUID> trustedIds;
 
     public BehaviorSuspicionListener(JavaPlugin plugin, DetectionEngine engine,
-                                     BehaviorPatternDetector detector) {
+                                     BehaviorPatternDetector detector, PendingAlertQueue pendingAlerts) {
         this.plugin = plugin;
         this.engine = engine;
         this.detector = detector;
+        this.pendingAlerts = pendingAlerts;
         this.trustedNames = new HashSet<>(plugin.getConfig().getStringList("trusted-player-names").stream()
                 .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
         Set<UUID> ids = new HashSet<>();
@@ -86,8 +88,7 @@ public final class BehaviorSuspicionListener implements Listener {
                 + ": " + signal.getDescription() + " (Score "
                 + Math.round(result.getSuspicionScore()) + "/100). Bitte manuell prüfen.";
         plugin.getLogger().warning(message);
-        Player owner = Bukkit.getPlayerExact(ALERT_PLAYER);
-        if (owner != null) owner.sendMessage("§c" + message);
+        pendingAlerts.notifyOwner(message);
         Bukkit.getOnlinePlayers().stream()
                 .filter(admin -> admin.hasPermission("anticheat.bot.admin")
                         && !admin.getName().equalsIgnoreCase(ALERT_PLAYER))
