@@ -34,6 +34,7 @@ Die echten Clients können aktuell chatten und sich wiederverbinden. Autonomes B
 - Wiederholte Ausreißer werden gesammelt; niedrige Server-TPS setzen die Reach-Sequenz zurück.
 - Die Verdachtspunkte werden aus Schweregrad und Konfidenz berechnet; die Werte sind auf 100 begrenzt.
 - Admins mit `anticheat.bot.admin` erhalten Hinweise. Es gibt keine automatischen Strafen. Eine Auffälligkeit ist kein Beweis und muss manuell geprüft werden.
+- Verdachtsmeldungen werden für `OskarTillmann` sofort privat zugestellt oder bei Offline-Zeit dauerhaft in `plugins/MinecraftAntiCheat/pending-alerts.txt` gespeichert und beim nächsten Beitritt zugestellt.
 - Movement- und Reach-Schwellenwerte sind erste Heuristiken und müssen auf dem konkreten Server getestet und kalibriert werden.
 
 ## 5. Admin-Befehle
