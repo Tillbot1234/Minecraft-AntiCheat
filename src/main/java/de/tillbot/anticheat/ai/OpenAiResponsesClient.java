@@ -81,7 +81,7 @@ public final class OpenAiResponsesClient {
             while (cursor < json.length()) {
                 char current = json.charAt(cursor);
                 if (current == '\"' && !escaped) break;
-                if (current == '\\\\' && !escaped) escaped = true; else escaped = false;
+                if (current == '\\' && !escaped) escaped = true; else escaped = false;
                 cursor++;
             }
             if (cursor >= json.length()) break;
