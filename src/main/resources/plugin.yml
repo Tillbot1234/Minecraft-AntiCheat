@@ -14,14 +14,13 @@ commands:
 
 permissions:
   anticheat.bot.admin:
-    description: Allows access to AntiCheat admin tools and alerts.
+    description: Allows access to AntiCheat status, vanish and suspicion alerts.
     default: op
     children:
       anticheat.bot.vanish: true
-      anticheat.bot.ban: true
   anticheat.bot.vanish:
     description: Allows an admin to toggle vanish for themselves.
     default: op
   anticheat.bot.ban:
-    description: Allows an admin to manually ban and unban players.
-    default: op
+    description: Allows explicitly authorized human admins to manually ban and unban players.
+    default: false
