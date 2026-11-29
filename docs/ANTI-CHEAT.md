@@ -12,6 +12,8 @@ Das Plugin kombiniert serverseitige Bewegungs-, Kampf- und Verhaltenssignale. Es
 | Autoclicker | Sehr hohe Anzahl von Armschwüngen im Zwei-Sekunden-Fenster | Kann schnelle legitime Eingaben nicht sicher von Makros unterscheiden |
 | KillAura-Muster | Sehr schneller Wechsel zwischen mehreren PvP-Zielen | Nur ein auffälliges Zielwechselmuster, keine sichere KillAura-Erkennung |
 | Scaffold-Muster | Mehrere Blöcke direkt unter dem Spieler in kurzer Folge | Kann legitimes Hochbauen auslösen; deshalb nur Admin-Hinweis |
+| FastPlace-Hinweis | Mindestens 14 Platzierungen in einer Sekunde im Survival-/Adventure-Modus | Sehr hohe Schwelle; Effekte/Spielablauf können beeinflussen, nur Hinweis |
+| FastBreak-Hinweis | Mindestens 12 Abbauereignisse in einer Sekunde im Survival-/Adventure-Modus | Werkzeug, Effekte und spezielle Spielmodi können Fehlalarme verursachen; nur Hinweis |
 
 ## Noch nicht zuverlässig abgedeckt
 
@@ -19,8 +21,8 @@ Die folgenden Kategorien benötigen weitere Sensorik, tiefere Paketdaten oder sp
 
 - **Timer / Packet-Rate-Manipulation:** Bukkit-Bewegungsereignisse reichen für eine belastbare Paketfrequenzanalyse nicht aus.
 - **NoFall, Spider, Jesus, Speed-Varianten:** Teilweise indirekt über Bewegungsmuster sichtbar, aber noch keine eigenen robusten Detektoren.
-- **FastBreak / Nuker:** Erfordert material-, Werkzeug-, Effekt- und serverseitige Abbauzeit-Auswertung.
-- **FastPlace:** Erfordert eine kontextabhängige Auswertung von Platzierungsrate und Spielmodus.
+- **FastBreak / Nuker:** Es gibt jetzt einen groben Ereignisraten-Hinweis (12 Abbauereignisse/Sekunde in Survival/Adventure). Material-, Werkzeug-, Effekt- und tatsächliche Abbauzeit-Auswertung fehlt weiterhin.
+- **FastPlace:** Es gibt jetzt einen groben Ereignisraten-Hinweis (14 Platzierungen/Sekunde in Survival/Adventure). Eine tiefere Kontextbewertung fehlt weiterhin.
 - **Inventory-/Duplication-Exploits:** Müssen anhand konkreter Inventar- und Transaktionszustände geprüft werden; Client-Hacks allein sind nicht immer serverseitig sichtbar.
 - **AimAssist / präzise KillAura-Erkennung:** Benötigt Bewegungs-/Rotationsverläufe und ausreichend viele Kampfbeobachtungen.
 - **ESP / X-Ray:** Aus Serverereignissen allein nicht zuverlässig beweisbar. Möglich sind nur statistische Hinweise, etwa ungewöhnliche Erzabbau-Muster.
