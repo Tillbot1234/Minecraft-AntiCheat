@@ -3,7 +3,8 @@ version: '0.1.0'
 main: de.tillbot.anticheat.MinecraftAntiCheatPlugin
 api-version: '26.3'
 author: Tillbot1234
-description: Server-side anti-cheat and planned AI player framework for Minecraft Java 26.3
+description: Server-side anti-cheat and AI chat NPC framework for Minecraft Java 26.3
+softdepend: [Citizens]
 
 permissions:
   anticheat.bot.admin:
