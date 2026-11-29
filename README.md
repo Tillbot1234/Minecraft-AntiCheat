@@ -17,28 +17,29 @@ Das Repository enthält eine Bewertungslogik, erste Bewegungs- und Reach-Heurist
 - Nach der direkten Ansprache kann derselbe Bot bis zu 45 Sekunden lang auf Folge-Nachrichten desselben Spielers reagieren.
 - Pro Spieler werden maximal acht Nachrichten flüchtig im Arbeitsspeicher gehalten; es gibt keine lokale Chat-Verlaufsdatei.
 - Ist `OPENAI_API_KEY` auf dem Server gesetzt, nutzt der Chat-Listener asynchron die OpenAI Responses API. Der Server-Thread wartet nicht auf die Antwort.
-- Die API-Anfrage setzt `store:false`; trotzdem werden die übermittelten Chatnachrichten an OpenAI gesendet und unterliegen den geltenden API-Datenschutzbedingungen.
+- Standardmodell ist `gpt-6.2-astra`; `OPENAI_MODEL` kann optional ein anderes für dein API-Projekt verfügbares Modell festlegen.
+- JSON-Anfragen und API-Antworten werden mit Gson verarbeitet; Gson wird in das Plugin-JAR eingebettet und umbenannt, damit keine Serverbibliothek vorausgesetzt wird.
+- Die Anfrage setzt `store:false`. Chatnachrichten werden trotzdem an OpenAI übermittelt und unterliegen den geltenden API-Datenschutzbedingungen.
 - Ohne API-Schlüssel oder bei API-Fehlern wird automatisch auf die Offline-Antworten zurückgegriffen.
-- `OPENAI_MODEL` kann optional das Modell festlegen; Standard ist `gpt-6.2-astra`.
 - Ein Cooldown begrenzt die Antwortfrequenz. Antworten sind auf 400 Zeichen gekürzt.
 
 ### API-Konfiguration und Datenschutz
 - `OPENAI_API_KEY` muss als geheime Umgebungsvariable auf dem Server gesetzt werden. `OPENAI_MODEL` ist optional.
 - Niemals einen API-Schlüssel in GitHub, Chatnachrichten, Screenshots oder den Java-Quellcode schreiben.
 - API-Aufrufe können Kosten verursachen. Die Einrichtung und Kostenkontrolle sollte ein erziehungsberechtigter Serververantwortlicher übernehmen.
-- Chatdaten werden nur für die Antwort übermittelt; im Plugin wird der Gesprächsverlauf nicht dauerhaft gespeichert.
+- Chatdaten werden im Plugin nicht dauerhaft gespeichert. Die letzten acht Nachrichten pro Spieler liegen nur flüchtig im Arbeitsspeicher.
 
 ### Tests und Build
-- JUnit-Tests prüfen die Gesprächsspeicherung, einfache Absichtserkennung und das Auslesen von API-Antworten.
-- GitHub Actions führt bei Pushes auf `main` und `feature/ki-verhalten-v1` sowie bei Pull Requests nach `main` `gradle clean test build` mit Java 25 aus.
-- Bei erfolgreichem Build wird das Plugin-JAR als Workflow-Artefakt hochgeladen.
+- JUnit-Tests prüfen Gesprächsspeicherung, Absichtserkennung und das robuste Auslesen der Responses-API-Antworten.
+- GitHub Actions führt `gradle clean test build` mit Java 25 aus.
+- Das gebaute Plugin-JAR enthält Gson und wird als Workflow-Artefakt hochgeladen, sobald der Build erfolgreich ist.
 
 ## Weiterhin nicht implementiert
 - Die fünf Profile sind noch keine echten Client-Verbindungen oder NPC-Entitäten; sie senden Antworten über den Serverchat.
 - Skin, Bewegungssteuerung und Spielerinteraktionen sind noch nicht eingebunden.
 - Die Berechtigungen für Bot-Moderation sind nur in `plugin.yml` vorbereitet; Vanish- und Ban-Funktionen existieren noch nicht.
 - Anti-Cheat-Detektoren sind noch nicht mit Live-Spielerereignissen verbunden. Keine automatischen Kicks oder Banns.
-- Der Workflow wurde eingerichtet, aber sein erster Lauf und ein echter Ingame-Test müssen noch abgewartet werden.
+- Der Build muss in GitHub Actions erfolgreich durchlaufen und anschließend auf einem Testserver geprüft werden.
 
 ## Build lokal
 JDK 25 und Gradle 9.2.1 installieren und im Projektordner `gradle clean test build` ausführen. Das Plugin-JAR liegt nach erfolgreichem Build unter `build/libs/`.
