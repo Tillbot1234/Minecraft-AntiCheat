@@ -16,6 +16,12 @@ Ein serverseitiges Anti-Cheat-Projekt mit fünf optionalen Citizens-Spieler-NPCs
 - Es sind Citizens-NPCs und keine echten Minecraft-Client-Verbindungen. Sie können nicht selbstständig bauen, kämpfen oder Minigames spielen.
 - Citizens muss auf dem Server installiert und mit der Paper-Version kompatibel sein.
 
+## Schutz der fünf RechnerBots
+- Die fünf Namen `RechnerBot-01` bis `RechnerBot-05` werden anhand ihrer Spielernamen von der Bewegungs-Verdachtserkennung ausgenommen.
+- Dadurch sollen die eigenen Bots nicht versehentlich als Speed-/Movement-Cheater gemeldet werden.
+- Das ist kein Bannschutz: Ein Admin kann die Bots weiterhin ganz normal mit `/ban Spielername` bannen und mit `/pardon Spielername` entbannen.
+- Die Ausnahme gilt für genau diese fünf Namen; wenn die echten Bot-Accounts andere Minecraft-Namen verwenden, müssen die Profile entsprechend angepasst werden.
+
 ## Verdachtserkennung
 - Der Bewegungsdetektor ist jetzt mit serverseitigen `PlayerMoveEvent`-Beobachtungen verbunden.
 - Wiederholte auffällige Bewegungsmuster können einen Verdachtsscore erhöhen und Admins mit der Berechtigung `anticheat.bot.admin` benachrichtigen.
