@@ -21,15 +21,17 @@ public final class CombatSuspicionListener implements Listener {
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final ReachDetector reachDetector;
+    private final PendingAlertQueue pendingAlerts;
     private final Set<String> trustedNames;
     private final Set<UUID> trustedIds;
     private final double allowedReach;
     private final double minimumTps;
 
-    public CombatSuspicionListener(JavaPlugin plugin, DetectionEngine engine, ReachDetector reachDetector) {
+    public CombatSuspicionListener(JavaPlugin plugin, DetectionEngine engine, ReachDetector reachDetector, PendingAlertQueue pendingAlerts) {
         this.plugin = plugin;
         this.engine = engine;
         this.reachDetector = reachDetector;
+        this.pendingAlerts = pendingAlerts;
         this.allowedReach = plugin.getConfig().getDouble("anti-cheat.reach.allowed-distance", 3.25);
         this.minimumTps = plugin.getConfig().getDouble("anti-cheat.minimum-tps", 17.0);
         this.trustedNames = new HashSet<>(plugin.getConfig().getStringList("trusted-player-names").stream()
@@ -73,8 +75,7 @@ public final class CombatSuspicionListener implements Listener {
                             + " gegen " + target.getName() + " (Score "
                             + Math.round(result.getSuspicionScore()) + "/100). Bitte manuell prüfen.";
                     plugin.getLogger().warning(message);
-                    Player owner = Bukkit.getPlayerExact(ALERT_PLAYER);
-                    if (owner != null) owner.sendMessage("§c" + message);
+                    pendingAlerts.notifyOwner(message);
                     Bukkit.getOnlinePlayers().stream()
                             .filter(admin -> admin.hasPermission("anticheat.bot.admin")
                                     && !admin.getName().equalsIgnoreCase(ALERT_PLAYER))
