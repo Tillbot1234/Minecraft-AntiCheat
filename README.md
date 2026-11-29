@@ -1,43 +1,54 @@
 # Minecraft-AntiCheat
 
-Ein serverseitiges Anti-Cheat-Projekt mit fünf optionalen Citizens-Spieler-NPCs für Minecraft Java / Paper.
+Paper-Plugin mit fünf Offline-Chatprofilen, optionalen Citizens-NPCs, einer vorsichtigen serverseitigen Verdachtserkennung und einem separaten Runner für echte Minecraft-Client-Bots.
 
-## Kostenlose NPC-Chatvariante
-- Die fünf Profile RechnerBot-01 bis RechnerBot-05 verwenden ausschließlich den eingebauten Offline-Responder.
-- Es wird kein OpenAI-API-Schlüssel benötigt und der Chat-Listener sendet keine Nachrichten an einen externen KI-Dienst.
-- Die Antworten basieren auf Schlüsselwörtern, erkannten Absichten und kurzen Gesprächsverläufen. Das ist kostenlos, aber kein frei formulierendes ChatGPT-Sprachmodell.
-- Der Gesprächsverlauf umfasst maximal acht Nachrichten pro Spieler, wird nur im Arbeitsspeicher gehalten und beim Verlassen des Servers gelöscht.
-- Antworten auf direkt adressierte Bots werden nur an den fragenden Spieler gesendet und nicht mehr global in den Chat gebroadcastet.
-- Die NPCs haben unterschiedliche Persönlichkeiten und können angesprochen werden, zum Beispiel mit `@RechnerBot-01 Hallo`.
+## 1. Fünf Offline-Chatprofile
+- RechnerBot-01 bis RechnerBot-05 haben unterschiedliche Antwortstile.
+- Der Plugin-Chat verwendet einen lokalen regelbasierten Responder: keine externe KI-API, kein API-Schlüssel und keine API-Kosten.
+- Der Gesprächsverlauf ist auf acht Nachrichten begrenzt, bleibt im Arbeitsspeicher und wird beim Verlassen des Servers gelöscht.
+- Direkt adressierte Antworten gehen nur an den fragenden Spieler.
+- Das ist keine frei formulierende LLM-KI; komplexe Fragen werden noch nicht wie von ChatGPT verstanden.
 
-## Citizens-NPCs
-- Mit kompatiblem Citizens kann das Plugin fünf Spieler-NPCs erzeugen und ihre IDs für Neustarts speichern.
-- Die NPCs können innerhalb eines begrenzten Bereichs um den Spawn umherlaufen und Spieler in der Nähe gelegentlich begrüßen.
-- Rechtsklick auf einen NPC startet einen Gesprächskontext.
-- Es sind Citizens-NPCs und keine echten Minecraft-Client-Verbindungen. Sie können nicht selbstständig bauen, kämpfen oder Minigames spielen.
-- Citizens muss auf dem Server installiert und mit der Paper-Version kompatibel sein.
+## 2. Citizens-NPCs
+- Bei installierter und kompatibler Citizens-Version werden fünf Spieler-NPCs erzeugt, gespeichert, um den Spawn bewegt und können Spieler begrüßen.
+- Rechtsklick startet einen Gesprächskontext.
+- NPCs sind keine echten Client-Verbindungen und belegen keine normalen Spielerslots.
+- In `plugins/MinecraftAntiCheat/config.yml` kann `npc-skin-player-name` auf einen Minecraft-Spielernamen gesetzt werden, dessen Skin Citizens übernehmen soll.
+- Die eigene Roboter-PNG ist noch nicht direkt als signierte Citizens-Textur eingebunden.
 
-## Schutz der fünf RechnerBots
-- Die fünf Namen `RechnerBot-01` bis `RechnerBot-05` werden anhand ihrer Spielernamen von der Bewegungs-Verdachtserkennung ausgenommen.
-- Dadurch sollen die eigenen Bots nicht versehentlich als Speed-/Movement-Cheater gemeldet werden.
-- Das ist kein Bannschutz: Ein Admin kann die Bots weiterhin ganz normal mit `/ban Spielername` bannen und mit `/pardon Spielername` entbannen.
-- Zusätzlich können vertrauenswürdige Namen und UUIDs in `plugins/MinecraftAntiCheat/config.yml` über `trusted-player-names` und `trusted-player-uuids` gepflegt werden.
-- Die Ausnahme gilt nur für die Verdachtserkennung, nicht für manuelle Admin-Aktionen.
+## 3. Echte Minecraft-Client-Bots (separater Prozess)
+Der Ordner `bots/` enthält einen Mineflayer-Runner für fünf unabhängige Java-Client-Verbindungen:
+- fünf verschiedene Microsoft-/Minecraft-Konten,
+- gestaffelter Verbindungsstart und automatische Wiederverbindung,
+- kurze Offline-Antworten auf direkte Ansprache mit Profilnamen,
+- begrenzter Chat-Kontext im Arbeitsspeicher,
+- keine externe KI-API.
 
-## Verdachtserkennung
-- Der Bewegungsdetektor ist jetzt mit serverseitigen `PlayerMoveEvent`-Beobachtungen verbunden.
-- Wiederholte auffällige Bewegungsmuster können einen Verdachtsscore erhöhen und Admins mit der Berechtigung `anticheat.bot.admin` benachrichtigen.
-- Teleports, Flugrechte, Elytra, Schwimmen, Fahrzeuge, Levitation, Geschwindigkeitseffekte und erkannte Velocity-Einflüsse werden berücksichtigt oder ausgenommen.
-- Ein Verdacht ist kein Beweis. Das Plugin führt keine automatischen Kicks oder Banns aus; ein Admin muss die Beobachtungen prüfen.
-- Reach-/Kampfdetektion ist noch nicht mit Live-Kampfereignissen verbunden und wird daher noch nicht live ausgewertet.
+Setup und Grenzen: [bots/README.md](bots/README.md). Der Runner läuft auf einem separaten PC/VPS, nicht im Paper-Plugin und nicht innerhalb von Aternos. Jedes Konto benötigt eine gültige Minecraft-Java-Lizenz. Die Clients belegen fünf normale Slots; bei 20 Slots bleiben damit höchstens 15 für andere Spieler. Die Konten müssen vom Betreiber selbst angemeldet werden; Zugangsdaten gehören nicht ins Repository.
 
-## Build und Installation
-- GitHub Actions führt `gradle clean test build` mit Java 25 aus und lädt bei erfolgreichem Build das Plugin-JAR als Artefakt hoch.
-- Citizens wird nur als optionale Compile-Abhängigkeit verwendet und nicht in das Plugin-JAR eingebettet.
-- Aternos erlaubt nur Plugins aus seiner eigenen Content-Bibliothek; ein selbst gebautes JAR kann dort nicht einfach hochgeladen werden.
-- Vor einem Einsatz müssen Build, Paper-/Citizens-Kompatibilität und Verhalten auf einem Testserver erfolgreich geprüft werden.
+Die echten Clients können aktuell chatten und sich wiederverbinden. Autonomes Bauen, Kämpfen, Minigames und komplexe Weltplanung sind noch nicht implementiert.
 
-## Noch nicht implementiert
-- Vanish und Bann-Funktionen für NPCs sind nicht implementiert; entsprechende Berechtigungen allein verleihen keine Fähigkeiten.
-- Die generierte Roboter-PNG ist noch nicht als Citizens-Skin-Textur eingebunden.
-- Die Verdachtserkennung ist eine vorsichtige erste Version und kann Fehlalarme erzeugen; Schwellenwerte müssen auf einem Testserver geprüft werden.
+## 4. Anti-Cheat
+- Bewegungsverdacht wird aus serverseitigen Bewegungsereignissen abgeleitet.
+- Reach-Prüfung ist an echte Spieler-gegen-Spieler-Schadensereignisse angeschlossen und misst serverseitig die Entfernung zum nächstgelegenen Punkt der Ziel-Hitbox.
+- Wiederholte Ausreißer werden gesammelt; niedrige Server-TPS setzen die Reach-Sequenz zurück.
+- Die Verdachtspunkte werden aus Schweregrad und Konfidenz berechnet; die Werte sind auf 100 begrenzt.
+- Admins mit `anticheat.bot.admin` erhalten Hinweise. Es gibt keine automatischen Strafen. Eine Auffälligkeit ist kein Beweis und muss manuell geprüft werden.
+- Movement- und Reach-Schwellenwerte sind erste Heuristiken und müssen auf dem konkreten Server getestet und kalibriert werden.
+
+## 5. Admin-Befehle
+Mit OP bzw. den passenden Berechtigungen:
+- `/mca status` – Plugin-Status und Moderationsmodus
+- `/mca vanish` – eigenen Spieler für normale Spieler verbergen; andere Admins sehen ihn weiterhin
+- `/mca ban <Spieler> <Grund>` – manueller Bann
+- `/mca unban <Spieler>` – manueller Entbann
+
+Die Bot-Profile haben keine OP-Rechte und können diese Befehle nicht selbst ausführen. Die fünf RechnerBot-Namen sowie konfigurierte vertrauenswürdige Namen/UUIDs werden von der Verdachtserkennung ausgenommen; manuelle Admin-Banns bleiben möglich.
+
+## 6. Build und Installation
+- GitHub Actions prüft Java-Code und Tests mit Java 25 und baut das Plugin-JAR.
+- Die Pipeline prüft außerdem die Syntax des externen Bot-Runners.
+- Citizens ist eine optionale Compile-Abhängigkeit und wird nicht ins Plugin-JAR eingebettet.
+- Aternos erlaubt nur Plugins aus seiner Content-Bibliothek; ein selbst gebautes JAR kann dort nicht einfach hochgeladen werden.
+- Der externe Bot-Runner muss separat auf einem Rechner/VPS laufen, der den Minecraft-Server erreichen kann.
+- Vor einem produktiven Einsatz sind Paper-/Citizens-Kompatibilität und das Verhalten auf einem Testserver zu prüfen.
