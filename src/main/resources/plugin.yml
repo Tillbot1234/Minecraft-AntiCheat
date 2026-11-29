@@ -3,19 +3,25 @@ version: '0.1.0'
 main: de.tillbot.anticheat.MinecraftAntiCheatPlugin
 api-version: '26.3'
 author: Tillbot1234
-description: Server-side anti-cheat and AI chat NPC framework for Minecraft Java 26.3
+description: Server-side anti-cheat, offline AI chat and admin tools for Minecraft Java 26.3
 softdepend: [Citizens]
+
+commands:
+  mca:
+    description: Admin tools for MinecraftAntiCheat
+    usage: /mca <status|vanish|ban|unban|help>
+    permission: anticheat.bot.admin
 
 permissions:
   anticheat.bot.admin:
-    description: Reserved permission node for future bot moderation features; currently used only for admin alerts.
-    default: false
+    description: Allows access to AntiCheat admin tools and alerts.
+    default: op
     children:
       anticheat.bot.vanish: true
       anticheat.bot.ban: true
   anticheat.bot.vanish:
-    description: Reserved for a future vanish command; no vanish command is currently implemented.
-    default: false
+    description: Allows an admin to toggle vanish for themselves.
+    default: op
   anticheat.bot.ban:
-    description: Reserved for a future ban command; no bot-issued ban command is currently implemented.
-    default: false
+    description: Allows an admin to manually ban and unban players.
+    default: op
