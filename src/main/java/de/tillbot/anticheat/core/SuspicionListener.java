@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,6 +27,7 @@ public final class SuspicionListener implements Listener {
     private final DetectionEngine engine;
     private final MovementDetector movementDetector;
     private final Set<String> protectedPlayerNames;
+    private final Set<UUID> protectedPlayerIds;
     private final Map<UUID, SamplePoint> previous = new HashMap<>();
 
     public SuspicionListener(JavaPlugin plugin, DetectionEngine engine, MovementDetector movementDetector, AiCore aiCore) {
@@ -36,14 +38,24 @@ public final class SuspicionListener implements Listener {
                 .map(profile -> profile.getDisplayName().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
         // The server owner's account is trusted for anti-cheat scoring, but remains bannable by admins.
-        protectedNames.add("oskartillmann");
+        protectedNames.addAll(plugin.getConfig().getStringList("trusted-player-names").stream()
+                .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
         this.protectedPlayerNames = Set.copyOf(protectedNames);
+        Set<UUID> trustedIds = new HashSet<>();
+        for (String value : plugin.getConfig().getStringList("trusted-player-uuids")) {
+            try {
+                trustedIds.add(UUID.fromString(value));
+            } catch (IllegalArgumentException exception) {
+                plugin.getLogger().warning("Ignoring invalid trusted-player UUID in config: " + value);
+            }
+        }
+        this.protectedPlayerIds = Set.copyOf(trustedIds);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))) {
+        if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))\n                || protectedPlayerIds.contains(player.getUniqueId())) {
             UUID botId = player.getUniqueId();
             previous.remove(botId);
             movementDetector.forget(botId);
