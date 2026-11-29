@@ -17,23 +17,26 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Server-measured reach observations; alerts only, never cancels attacks or punishes players. */
 public final class CombatSuspicionListener implements Listener {
-    private static final double DEFAULT_ALLOWED_REACH = 3.25;
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final ReachDetector reachDetector;
     private final Set<String> trustedNames;
     private final Set<UUID> trustedIds;
+    private final double allowedReach;
+    private final double minimumTps;
 
     public CombatSuspicionListener(JavaPlugin plugin, DetectionEngine engine, ReachDetector reachDetector) {
         this.plugin = plugin;
         this.engine = engine;
         this.reachDetector = reachDetector;
+        this.allowedReach = plugin.getConfig().getDouble("anti-cheat.reach.allowed-distance", 3.25);
+        this.minimumTps = plugin.getConfig().getDouble("anti-cheat.minimum-tps", 17.0);
         this.trustedNames = new HashSet<>(plugin.getConfig().getStringList("trusted-player-names").stream()
                 .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
         Set<UUID> ids = new HashSet<>();
         for (String value : plugin.getConfig().getStringList("trusted-player-uuids")) {
             try { ids.add(UUID.fromString(value)); }
-            catch (IllegalArgumentException ignored) { /* validated and logged by the main listener */ }
+            catch (IllegalArgumentException ignored) { /* logged by the movement listener */ }
         }
         this.trustedIds = Set.copyOf(ids);
     }
@@ -46,8 +49,8 @@ public final class CombatSuspicionListener implements Listener {
         if (isTrusted(attacker)) return;
 
         double[] tps = Bukkit.getTPS();
-        if (tps.length > 0 && tps[0] < 17.0) {
-            reachDetector.observe(attacker.getUniqueId(), 0.0, DEFAULT_ALLOWED_REACH, true, Instant.now());
+        if (tps.length > 0 && tps[0] < minimumTps) {
+            reachDetector.observe(attacker.getUniqueId(), 0.0, allowedReach, true, Instant.now());
             return;
         }
 
@@ -60,7 +63,8 @@ public final class CombatSuspicionListener implements Listener {
         double dy = eye.getY() - nearestY;
         double dz = eye.getZ() - nearestZ;
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        reachDetector.observe(attacker.getUniqueId(), distance, DEFAULT_ALLOWED_REACH, false, Instant.now())
+
+        reachDetector.observe(attacker.getUniqueId(), distance, allowedReach, false, Instant.now())
                 .ifPresent(signal -> {
                     DetectionResult result = engine.evaluate(attacker.getUniqueId(), signal, signal.getObservedAt());
                     if (result.getAction() == DetectionResult.Action.NONE) return;
@@ -77,6 +81,7 @@ public final class CombatSuspicionListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         reachDetector.forget(event.getPlayer().getUniqueId());
+        engine.forget(event.getPlayer().getUniqueId());
     }
 
     private boolean isTrusted(Player player) {
