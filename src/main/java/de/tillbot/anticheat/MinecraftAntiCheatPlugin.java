@@ -22,14 +22,25 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        this.detectionEngine = new DetectionEngine(false);
-        this.movementDetector = new MovementDetector(0.36, 0.65, 3);
-        this.reachDetector = new ReachDetector(3);
-        this.aiCore = new AiCore(detectionEngine);
         getConfig().addDefault("trusted-player-names", java.util.List.of("OskarTillmann"));
         getConfig().addDefault("trusted-player-uuids", java.util.List.of());
+        getConfig().addDefault("anti-cheat.movement.max-horizontal-speed", 0.36);
+        getConfig().addDefault("anti-cheat.movement.max-vertical-rise", 0.65);
+        getConfig().addDefault("anti-cheat.movement.required-samples", 3);
+        getConfig().addDefault("anti-cheat.reach.allowed-distance", 3.25);
+        getConfig().addDefault("anti-cheat.reach.required-outliers", 3);
+        getConfig().addDefault("anti-cheat.minimum-tps", 17.0);
         getConfig().options().copyDefaults(true);
         saveConfig();
+
+        this.detectionEngine = new DetectionEngine(false);
+        this.movementDetector = new MovementDetector(
+                getConfig().getDouble("anti-cheat.movement.max-horizontal-speed", 0.36),
+                getConfig().getDouble("anti-cheat.movement.max-vertical-rise", 0.65),
+                getConfig().getInt("anti-cheat.movement.required-samples", 3));
+        this.reachDetector = new ReachDetector(
+                getConfig().getInt("anti-cheat.reach.required-outliers", 3));
+        this.aiCore = new AiCore(detectionEngine);
         this.aiChatListener = new AiChatListener(this, aiCore);
         getServer().getPluginManager().registerEvents(aiChatListener, this);
         getServer().getPluginManager().registerEvents(
@@ -46,6 +57,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         getLogger().info("Offline Minecraft-AntiCheat enabled: no API key, external AI API, or API charges.");
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
         getLogger().info("Movement and player-vs-player reach suspicion monitoring is connected to server-side events.");
+        getLogger().info("Anti-cheat thresholds loaded from config.yml; automatic bans remain disabled.");
         getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
         if (getServer().getPluginManager().isPluginEnabled("Citizens")) {
             try {
