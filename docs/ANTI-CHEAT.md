@@ -47,6 +47,8 @@ Die Werte werden beim ersten Start in `plugins/MinecraftAntiCheat/config.yml` ge
 - Gleichartige Signale werden kurz zusammengefasst; der Score fällt mit der Zeit und Belege laufen aus.
 - Der Serverbesitzer kann über `trusted-player-names` und `trusted-player-uuids` von der Verdachtsbewertung ausgenommen werden.
 - Admins prüfen Meldungen manuell. Automatische Banns bleiben deaktiviert.
+- Meldungen aus Bewegung, Reach und Verhaltensmustern gehen privat an `OskarTillmann`. Ist der Besitzer offline, werden sie Base64-kodiert in `plugins/MinecraftAntiCheat/pending-alerts.txt` angehängt und beim nächsten Join zugestellt. Die Datei bleibt auch über Serverneustarts erhalten.
+- Die Warteschlange enthält nur Meldungen, die bereits die Admin-Alarm- oder Review-Schwelle erreicht haben; rohe Einzelereignisse werden nicht gespeichert.
 
 ## Nächste technische Ausbaustufe
 
