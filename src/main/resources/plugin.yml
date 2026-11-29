@@ -1,0 +1,6 @@
+name: MinecraftAntiCheat
+version: '0.1.0'
+main: de.tillbot.anticheat.MinecraftAntiCheatPlugin
+api-version: '26.3'
+author: Tillbot1234
+description: Server-side anti-cheat detection core for Minecraft Java 26.3
