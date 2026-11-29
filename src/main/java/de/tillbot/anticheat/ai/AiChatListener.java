@@ -70,7 +70,6 @@ public final class AiChatListener implements Listener {
         AiBotProfile selectedBot = bot;
         String cleanPrompt = prompt;
         ChatMessage message = new ChatMessage(senderId, sender.getName(), cleanPrompt, Instant.now());
-        aiCore.understandChat(message);
         ConversationMemory.Context context = conversations.addUserMessage(senderId, selectedBot.getId(), cleanPrompt, now);
         java.util.List<String> history = context.getRecentMessages();
         modelExecutor.submit(() -> {
@@ -87,8 +86,8 @@ public final class AiChatListener implements Listener {
             conversations.addBotReply(senderId, reply, System.currentTimeMillis());
             String botName = selectedBot.getDisplayName();
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (sender.isOnline() && !plugin.isEnabled()) return;
-                if (sender.isOnline()) Bukkit.broadcastMessage("[" + botName + "] " + reply);
+                if (!plugin.isEnabled() || !sender.isOnline()) return;
+                Bukkit.broadcastMessage("[" + botName + "] " + reply);
             });
         });
     }
