@@ -7,10 +7,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
@@ -63,12 +65,26 @@ public final class BehaviorSuspicionListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         Player player = event.getPlayer();
-        if (isTrusted(player)) return;
+        if (isTrusted(player) || !isRateCheckMode(player)) return;
+        Instant now = Instant.now();
+        detector.observeBlockPlace(player.getUniqueId(), now).ifPresent(signal -> report(player, signal));
         int feetY = player.getLocation().getBlockY();
         if (event.getBlockPlaced().getY() == feetY - 1) {
-            detector.observeUnderfootPlacement(player.getUniqueId(), Instant.now())
+            detector.observeUnderfootPlacement(player.getUniqueId(), now)
                     .ifPresent(signal -> report(player, signal));
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        if (isTrusted(player) || !isRateCheckMode(player)) return;
+        detector.observeBlockBreak(player.getUniqueId(), Instant.now())
+                .ifPresent(signal -> report(player, signal));
+    }
+
+    private boolean isRateCheckMode(Player player) {
+        return player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE;
     }
 
     @EventHandler
