@@ -4,6 +4,10 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+import de.tillbot.anticheat.ai.AiCore;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -21,16 +25,28 @@ public final class SuspicionListener implements Listener {
     private final JavaPlugin plugin;
     private final DetectionEngine engine;
     private final MovementDetector movementDetector;
+    private final Set<String> protectedBotNames;
     private final Map<UUID, SamplePoint> previous = new HashMap<>();
 
-    public SuspicionListener(JavaPlugin plugin, DetectionEngine engine, MovementDetector movementDetector) {
+    public SuspicionListener(JavaPlugin plugin, DetectionEngine engine, MovementDetector movementDetector, AiCore aiCore) {
         this.plugin = plugin;
         this.engine = engine;
         this.movementDetector = movementDetector;
+        this.protectedBotNames = aiCore.getBotProfiles().stream()
+                .map(profile -> profile.getDisplayName().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (protectedBotNames.contains(player.getName().toLowerCase(Locale.ROOT))) {
+            UUID botId = player.getUniqueId();
+            previous.remove(botId);
+            movementDetector.forget(botId);
+            engine.forget(botId);
+            return;
+        }
         if (event instanceof PlayerTeleportEvent) {
             previous.remove(event.getPlayer().getUniqueId());
             return;
@@ -45,7 +61,6 @@ public final class SuspicionListener implements Listener {
         double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
         if (horizontalDistance < 0.001 && Math.abs(dy) < 0.001) return;
 
-        Player player = event.getPlayer();
         UUID id = player.getUniqueId();
         long nowMillis = System.currentTimeMillis();
         SamplePoint last = previous.put(id, new SamplePoint(to.clone(), nowMillis));
