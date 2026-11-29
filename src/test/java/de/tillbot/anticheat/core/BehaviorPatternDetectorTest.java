@@ -52,4 +52,37 @@ class BehaviorPatternDetectorTest {
         for (int i = 0; i < 20; i++) detector.observeSwing(player, start.plusMillis(i * 50L));
         assertTrue(detector.observeSwing(player, start.plusSeconds(5)).isEmpty());
     }
+    @Test
+    void reportsExtremeBlockPlacementBurst() {
+        BehaviorPatternDetector detector = new BehaviorPatternDetector();
+        UUID player = UUID.randomUUID();
+        Instant start = Instant.parse("2026-01-01T00:00:00Z");
+        for (int i = 0; i < 13; i++) {
+            assertTrue(detector.observeBlockPlace(player, start.plusMillis(i * 50L)).isEmpty());
+        }
+        assertEquals(DetectionSignal.Type.FAST_PLACE,
+                detector.observeBlockPlace(player, start.plusMillis(650)).orElseThrow().getType());
+    }
+
+    @Test
+    void reportsExtremeBlockBreakBurst() {
+        BehaviorPatternDetector detector = new BehaviorPatternDetector();
+        UUID player = UUID.randomUUID();
+        Instant start = Instant.parse("2026-01-01T00:00:00Z");
+        for (int i = 0; i < 11; i++) {
+            assertTrue(detector.observeBlockBreak(player, start.plusMillis(i * 50L)).isEmpty());
+        }
+        assertEquals(DetectionSignal.Type.FAST_BREAK,
+                detector.observeBlockBreak(player, start.plusMillis(550)).orElseThrow().getType());
+    }
+
+    @Test
+    void blockRateWindowsExpireIndependently() {
+        BehaviorPatternDetector detector = new BehaviorPatternDetector();
+        UUID player = UUID.randomUUID();
+        Instant start = Instant.parse("2026-01-01T00:00:00Z");
+        for (int i = 0; i < 10; i++) detector.observeBlockBreak(player, start.plusMillis(i * 40L));
+        assertTrue(detector.observeBlockBreak(player, start.plusSeconds(2)).isEmpty());
+        assertTrue(detector.observeBlockPlace(player, start).isEmpty());
+    }
 }
