@@ -24,6 +24,10 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         this.movementDetector = new MovementDetector(0.36, 0.65, 3);
         this.reachDetector = new ReachDetector(3);
         this.aiCore = new AiCore(detectionEngine);
+        getConfig().addDefault("trusted-player-names", java.util.List.of("OskarTillmann"));
+        getConfig().addDefault("trusted-player-uuids", java.util.List.of());
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         this.aiChatListener = new AiChatListener(this, aiCore);
         getServer().getPluginManager().registerEvents(aiChatListener, this);
         getServer().getPluginManager().registerEvents(
