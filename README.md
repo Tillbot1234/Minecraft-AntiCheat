@@ -6,7 +6,8 @@ Ein serverseitiges Anti-Cheat-Projekt mit fünf optionalen Citizens-Spieler-NPCs
 - Die fünf Profile RechnerBot-01 bis RechnerBot-05 verwenden ausschließlich den eingebauten Offline-Responder.
 - Es wird kein OpenAI-API-Schlüssel benötigt und der Chat-Listener sendet keine Nachrichten an einen externen KI-Dienst.
 - Die Antworten basieren auf Schlüsselwörtern, erkannten Absichten und kurzen Gesprächsverläufen. Das ist kostenlos, aber kein frei formulierendes ChatGPT-Sprachmodell.
-- Der Gesprächsverlauf umfasst maximal acht Nachrichten pro Spieler und wird nur im Arbeitsspeicher gehalten.
+- Der Gesprächsverlauf umfasst maximal acht Nachrichten pro Spieler, wird nur im Arbeitsspeicher gehalten und beim Verlassen des Servers gelöscht.
+- Antworten auf direkt adressierte Bots werden nur an den fragenden Spieler gesendet und nicht mehr global in den Chat gebroadcastet.
 - Die NPCs haben unterschiedliche Persönlichkeiten und können angesprochen werden, zum Beispiel mit `@RechnerBot-01 Hallo`.
 
 ## Citizens-NPCs
@@ -20,7 +21,8 @@ Ein serverseitiges Anti-Cheat-Projekt mit fünf optionalen Citizens-Spieler-NPCs
 - Die fünf Namen `RechnerBot-01` bis `RechnerBot-05` werden anhand ihrer Spielernamen von der Bewegungs-Verdachtserkennung ausgenommen.
 - Dadurch sollen die eigenen Bots nicht versehentlich als Speed-/Movement-Cheater gemeldet werden.
 - Das ist kein Bannschutz: Ein Admin kann die Bots weiterhin ganz normal mit `/ban Spielername` bannen und mit `/pardon Spielername` entbannen.
-- Die Ausnahme gilt für genau diese fünf Namen; wenn die echten Bot-Accounts andere Minecraft-Namen verwenden, müssen die Profile entsprechend angepasst werden.
+- Zusätzlich können vertrauenswürdige Namen und UUIDs in `plugins/MinecraftAntiCheat/config.yml` über `trusted-player-names` und `trusted-player-uuids` gepflegt werden.
+- Die Ausnahme gilt nur für die Verdachtserkennung, nicht für manuelle Admin-Aktionen.
 
 ## Verdachtserkennung
 - Der Bewegungsdetektor ist jetzt mit serverseitigen `PlayerMoveEvent`-Beobachtungen verbunden.
