@@ -27,7 +27,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         this.aiChatListener = new AiChatListener(this, aiCore);
         getServer().getPluginManager().registerEvents(aiChatListener, this);
         getServer().getPluginManager().registerEvents(
-                new SuspicionListener(this, detectionEngine, movementDetector), this);
+                new SuspicionListener(this, detectionEngine, movementDetector, aiCore), this);
 
         getLogger().info("Offline Minecraft-AntiCheat enabled: no API key, external AI API, or API charges.");
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
@@ -42,6 +42,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         } else {
             getLogger().warning("Citizens is not installed. AI profiles remain chat-only; install a compatible Citizens build to spawn NPCs.");
         }
+        getLogger().info("The five configured RechnerBot identities are excluded from movement suspicion checks; admins can still ban them manually.");
         getLogger().info("NPCs do not have OP, vanish, ban, or autonomous moderation powers.");
     }
 
