@@ -125,7 +125,8 @@ public final class SuspicionListener implements Listener {
         plugin.getLogger().warning(message);
         pendingAlerts.notifyOwner(message);
         Bukkit.getOnlinePlayers().stream()
-                .filter(p -> p.hasPermission("anticheat.bot.admin"))
+                .filter(p -> p.hasPermission("anticheat.bot.admin")
+                        && !p.getName().equalsIgnoreCase("OskarTillmann"))
                 .forEach(p -> p.sendMessage(message));
     }
 
