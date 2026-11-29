@@ -38,6 +38,10 @@ public final class AiChatListener implements Listener {
         this.languageModel = languageModel;
     }
 
+    public void startConversation(Player player, AiBotProfile bot) {
+        conversations.startConversation(player.getUniqueId(), bot.getId(), System.currentTimeMillis());
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         String raw = event.getMessage();
