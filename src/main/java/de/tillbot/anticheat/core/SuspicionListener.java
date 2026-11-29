@@ -55,7 +55,8 @@ public final class SuspicionListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))\n                || protectedPlayerIds.contains(player.getUniqueId())) {
+        if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))
+                || protectedPlayerIds.contains(player.getUniqueId())) {
             UUID botId = player.getUniqueId();
             previous.remove(botId);
             movementDetector.forget(botId);
