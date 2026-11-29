@@ -1,17 +1,34 @@
 # Anti-Cheat – Erkennung und Konfiguration
 
-Das Anti-Cheat wertet ausschließlich serverseitig beobachtete Bewegungs- und Kampfereignisse aus. Es ist bewusst ein **Hinweis- und Prüfsystem**: Es bricht keine Angriffe ab und bestraft Spieler nicht automatisch.
+Das Plugin kombiniert serverseitige Bewegungs-, Kampf- und Verhaltenssignale. Es ist ein **Hinweis- und Prüfsystem**: Es bricht keine Angriffe ab und bestraft Spieler nicht automatisch. Ein einzelnes Signal ist niemals ein Beweis für Cheats.
 
-## Erkennungen
+## Derzeitige Erkennungen
 
-- **Speed / Fly:** Wiederholte auffällige horizontale Bewegung bzw. Aufwärtsbewegung. Einzelne Messungen reichen nicht aus.
-- **Reach:** Wiederholt zu große Distanz bei Treffern zwischen zwei Spielern. Gemessen wird serverseitig der Abstand von den Augen des Angreifers zur nächstgelegenen Stelle der Ziel-Hitbox.
-- **Verdachtsscore:** Signale werden gewichtet, gleichartige Signale innerhalb von zwei Sekunden zusammengefasst und nach fünf Minuten aus dem Belegfenster entfernt. Der Score sinkt außerdem mit der Zeit.
-- **Admin-Meldungen:** Ab einem festgelegten Verdachtsniveau werden Admins mit der Berechtigung `anticheat.bot.admin` benachrichtigt.
+| Kategorie | Methode | Aussagekraft / Einschränkung |
+|---|---|---|
+| Speed | Wiederholte auffällige horizontale Bewegung | Heuristik; Effekte, Knockback und Serverlast beeinflussen Werte |
+| Fly | Wiederholte ungewöhnliche Aufwärtsbewegung | Heuristik; nicht alle Flugarten werden zuverlässig erfasst |
+| Reach | Servermessung von Augenposition zur nächsten Stelle der Ziel-Hitbox | Noch ohne individuellen Ping-/Rollback-Ausgleich |
+| Autoclicker | Sehr hohe Anzahl von Armschwüngen im Zwei-Sekunden-Fenster | Kann schnelle legitime Eingaben nicht sicher von Makros unterscheiden |
+| KillAura-Muster | Sehr schneller Wechsel zwischen mehreren PvP-Zielen | Nur ein auffälliges Zielwechselmuster, keine sichere KillAura-Erkennung |
+| Scaffold-Muster | Mehrere Blöcke direkt unter dem Spieler in kurzer Folge | Kann legitimes Hochbauen auslösen; deshalb nur Admin-Hinweis |
+
+## Noch nicht zuverlässig abgedeckt
+
+Die folgenden Kategorien benötigen weitere Sensorik, tiefere Paketdaten oder spezielle Testlogik und werden durch das aktuelle Plugin nicht zuverlässig erkannt:
+
+- **Timer / Packet-Rate-Manipulation:** Bukkit-Bewegungsereignisse reichen für eine belastbare Paketfrequenzanalyse nicht aus.
+- **NoFall, Spider, Jesus, Speed-Varianten:** Teilweise indirekt über Bewegungsmuster sichtbar, aber noch keine eigenen robusten Detektoren.
+- **FastBreak / Nuker:** Erfordert material-, Werkzeug-, Effekt- und serverseitige Abbauzeit-Auswertung.
+- **FastPlace:** Erfordert eine kontextabhängige Auswertung von Platzierungsrate und Spielmodus.
+- **Inventory-/Duplication-Exploits:** Müssen anhand konkreter Inventar- und Transaktionszustände geprüft werden; Client-Hacks allein sind nicht immer serverseitig sichtbar.
+- **AimAssist / präzise KillAura-Erkennung:** Benötigt Bewegungs-/Rotationsverläufe und ausreichend viele Kampfbeobachtungen.
+- **ESP / X-Ray:** Aus Serverereignissen allein nicht zuverlässig beweisbar. Möglich sind nur statistische Hinweise, etwa ungewöhnliche Erzabbau-Muster.
+- **Blink / Packet-Fly / Desync:** Benötigt Paket- und Positionskorrelation.
 
 ## Standardwerte
 
-Die Werte werden beim ersten Start in die Plugin-Konfiguration `plugins/MinecraftAntiCheat/config.yml` geschrieben:
+Die Werte werden beim ersten Start in `plugins/MinecraftAntiCheat/config.yml` geschrieben:
 
 | Einstellung | Standard | Bedeutung |
 |---|---:|---|
@@ -22,16 +39,17 @@ Die Werte werden beim ersten Start in die Plugin-Konfiguration `plugins/Minecraf
 | `anti-cheat.reach.required-outliers` | `3` | Auffällige Treffer vor einem Reach-Signal |
 | `anti-cheat.minimum-tps` | `17.0` | Unterhalb davon werden Bewegungs-/Reach-Messungen verworfen |
 
-Änderungen an der Konfiguration werden nach einem Serverneustart übernommen. Schwellenwerte sollten auf dem eigenen Server vorsichtig und mit normalen Spielern getestet werden. Plugins, Spielmodi, Effekte, Knockback und besondere Bewegungsmechaniken können Messwerte beeinflussen.
-
 ## Schutz vor Fehlalarmen
 
 - Teleports setzen die Bewegungsfolge zurück.
 - Fahrzeuge, Fliegen, Elytra, Schwimmen, Levitation, starke externe Velocity und niedrige TPS werden bei der Bewegungsbewertung ausgenommen.
 - Bei niedrigen TPS werden Reach-Ausreißer zurückgesetzt statt gewertet.
+- Gleichartige Signale werden kurz zusammengefasst; der Score fällt mit der Zeit und Belege laufen aus.
 - Der Serverbesitzer kann über `trusted-player-names` und `trusted-player-uuids` von der Verdachtsbewertung ausgenommen werden.
-- Ein Admin kann einen Fall prüfen; ein Verdacht ist kein Beweis.
+- Admins prüfen Meldungen manuell. Automatische Banns bleiben deaktiviert.
 
-## Noch nicht enthalten
+## Nächste technische Ausbaustufe
 
-Das System ist keine vollständige kommerzielle Anti-Cheat-Lösung. Insbesondere gibt es noch keine eigenständige Timer-, KillAura-, Scaffold- oder Inventory-Analyse. Die Reach-Messung verwendet derzeit keinen individuellen Ping-/Rollback-Ausgleich. Vor einem öffentlichen Einsatz sind Tests auf genau der Paper-Version und mit den tatsächlich installierten Gameplay-Plugins erforderlich.
+Für breitere Abdeckung sollte eine optionale, kompatible Paket-Sensorik (z. B. PacketEvents/ProtocolLib, sofern auf der konkreten Serverplattform verfügbar) ergänzt werden. Damit lassen sich Bewegungs-, Rotations- und Paketfrequenzdaten besser korrelieren. Zusätzlich sind serverseitige Zeitmodelle für Blockabbau, Platzierung und Inventartransaktionen erforderlich.
+
+Vor einem öffentlichen Einsatz müssen Grenzwerte auf genau der Paper-Version und mit den tatsächlich installierten Gameplay-Plugins getestet werden. Kein Anti-Cheat erkennt jeden Cheat zuverlässig; Ziel ist eine gute Erkennungsquote bei möglichst wenigen Fehlalarmen.
