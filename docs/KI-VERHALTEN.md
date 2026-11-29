@@ -39,3 +39,12 @@ Nur spielbezogene Anti-Cheat-Beobachtungen speichern. Keine Passwörter, private
 - automatisierte Tests und Build-Konfiguration
 
 Diese Teile folgen, sobald Minecraft-/Paper-Version und Java-Version des Servers bestätigt sind.
+
+
+## Technischer Stand der ersten Erkennungs-Bausteine
+
+- `MovementSample` enthält serverseitige Bewegungs-Messwerte und markiert legitime Ausnahmen wie Teleport, Fahrzeug, Elytra/Gleiten, Schwimmen, Levitation, Rückstoß, erlaubtes Fliegen und Server-Lag.
+- `MovementDetector` meldet wiederholte auffällige horizontale Geschwindigkeit oder Aufwärtsbewegung. Die Grenzwerte sind konfigurierbar und müssen für die konkrete Server-Version getestet werden.
+- `ReachDetector` meldet wiederholte Reichweiten-Abweichungen. Der Paper-Adapter muss dafür die Distanz serverseitig messen und Latenz bereits berücksichtigen.
+- Diese Klassen sind vorläufige Heuristiken, keine trainierte oder selbstlernende KI. Sie dürfen ohne versionsgenaue Paper-Integration und Tests nicht als zuverlässige Cheat-Erkennung eingesetzt werden.
+- Die Detektoren geben nur Signale zurück. Sie bannen, kicken oder bestrafen niemanden.
