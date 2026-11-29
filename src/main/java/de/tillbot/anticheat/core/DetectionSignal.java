@@ -3,13 +3,10 @@ package de.tillbot.anticheat.core;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * A normalized observation produced by a future Paper event adapter.
- * This class deliberately contains no Bukkit/Paper dependency.
- */
+/** Normalized server-side evidence, independent of the Bukkit API. */
 public final class DetectionSignal {
     public enum Type {
-        FLY, SPEED, KILLAURA, REACH, TIMER, OTHER
+        FLY, SPEED, KILLAURA, REACH, TIMER, AUTOCLICKER, SCAFFOLD, FAST_PLACE, FAST_BREAK, INVENTORY, OTHER
     }
 
     private final Type type;
