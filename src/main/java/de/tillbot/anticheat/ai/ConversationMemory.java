@@ -15,9 +15,14 @@ public final class ConversationMemory {
 
     public Context get(UUID playerId) { return contexts.get(playerId); }
 
+    public void startConversation(UUID playerId, String botId, long now) {
+        contexts.put(playerId, new Context(botId, now, new ArrayDeque<>()));
+    }
+
     public Context addUserMessage(UUID playerId, String botId, String message, long now) {
         return contexts.compute(playerId, (id, old) -> {
-            Deque<String> lines = old == null ? new ArrayDeque<>() : new ArrayDeque<>(old.recentMessages);
+            Deque<String> lines = old == null || !old.botId.equals(botId)
+                    ? new ArrayDeque<>() : new ArrayDeque<>(old.recentMessages);
             lines.addLast("Spieler: " + message);
             while (lines.size() > MAX_MESSAGES) lines.removeFirst();
             return new Context(botId, now, lines);
