@@ -1,47 +1,43 @@
 # Minecraft-AntiCheat
 
-Ein serverseitiges Anti-Cheat-Projekt mit vorbereitetem KI-Spieler-Grundmodell für Minecraft Java **26.3**.
+Ein serverseitiges Anti-Cheat-Projekt mit KI-Chat und optionaler Citizens-NPC-Integration für Minecraft Java **26.3**.
 
-## Zielplattform
-- Minecraft Java Edition: **26.3**
-- Server-API: **Paper 26.3**
-- Java: **25**
-- Build-System: **Gradle 9.2.1**
+## KI-NPCs (Citizens)
+- Das Plugin kann fünf persistente Spieler-NPCs über die Citizens-API anlegen: RechnerBot-01 bis RechnerBot-05.
+- Beim ersten Start werden die NPCs rund um den Welt-Spawn erzeugt; ihre Citizens-IDs werden in der Plugin-Konfiguration gespeichert, damit bei Neustarts keine Duplikate entstehen.
+- Rechtsklick auf einen NPC startet einen Chat-Kontext und zeigt an, wie man ihn anspricht.
+- Danach kann der NPC per Chatname oder `@RechnerBot-01 Hallo` angesprochen werden; die vorhandene Sprachmodell-Anbindung beantwortet die Nachricht.
+- Die NPCs sind keine echten Client-Verbindungen. Sie laufen nicht eigenständig herum, spielen keine Minigames und führen keine Weltaktionen aus.
+- Citizens ist eine optionale Laufzeit-Abhängigkeit (`softdepend`). Ohne Citizens bleiben die fünf Profile chat-only.
+- Optional kann `npc-skin-player-name` in der Plugin-Konfiguration auf einen Minecraft-Spielernamen gesetzt werden. Citizens lädt dann für alle fünf NPCs dieselbe Spielerskin. Die zuvor erstellte PNG-Datei ist noch nicht direkt als Skin-Textur eingebunden.
 
-## Aktueller Stand
-Das Repository enthält eine Bewertungslogik, erste Bewegungs- und Reach-Heuristiken, ein Paper-Plugin-Grundgerüst und ein KI-Chat-System.
-
-### Ingame-Chat und Sprachmodell
-- Ein Paper-Chat-Listener nimmt öffentliche Chatnachrichten entgegen.
-- Ein Bot kann mit `RechnerBot-01 Hallo` oder `@RechnerBot-01 Hallo` direkt angesprochen werden.
-- Nach der direkten Ansprache kann derselbe Bot bis zu 45 Sekunden lang auf Folge-Nachrichten desselben Spielers reagieren.
-- Pro Spieler werden maximal acht Nachrichten flüchtig im Arbeitsspeicher gehalten; es gibt keine lokale Chat-Verlaufsdatei.
-- Ist `OPENAI_API_KEY` auf dem Server gesetzt, nutzt der Chat-Listener asynchron die OpenAI Responses API. Der Server-Thread wartet nicht auf die Antwort.
+## Sprachmodell und Chat
+- Ist `OPENAI_API_KEY` auf dem Server gesetzt, nutzt der Chat-Listener asynchron die OpenAI Responses API.
 - Standardmodell ist `gpt-6.2-astra`; `OPENAI_MODEL` kann optional ein anderes für dein API-Projekt verfügbares Modell festlegen.
-- JSON-Anfragen und API-Antworten werden mit Gson verarbeitet; Gson wird in das Plugin-JAR eingebettet und umbenannt, damit keine Serverbibliothek vorausgesetzt wird.
+- JSON-Anfragen und API-Antworten werden mit Gson verarbeitet; Gson wird in das Plugin-JAR eingebettet.
 - Die Anfrage setzt `store:false`. Chatnachrichten werden trotzdem an OpenAI übermittelt und unterliegen den geltenden API-Datenschutzbedingungen.
-- Ohne API-Schlüssel oder bei API-Fehlern wird automatisch auf die Offline-Antworten zurückgegriffen.
-- Ein Cooldown begrenzt die Antwortfrequenz. Antworten sind auf 400 Zeichen gekürzt.
+- Ohne API-Schlüssel oder bei API-Fehlern wird auf Offline-Antworten zurückgegriffen.
+- Der Gesprächsverlauf umfasst maximal acht Nachrichten pro Spieler und wird nicht dauerhaft auf der Festplatte gespeichert.
 
-### API-Konfiguration und Datenschutz
-- `OPENAI_API_KEY` muss als geheime Umgebungsvariable auf dem Server gesetzt werden. `OPENAI_MODEL` ist optional.
-- Niemals einen API-Schlüssel in GitHub, Chatnachrichten, Screenshots oder den Java-Quellcode schreiben.
-- API-Aufrufe können Kosten verursachen. Die Einrichtung und Kostenkontrolle sollte ein erziehungsberechtigter Serververantwortlicher übernehmen.
-- Chatdaten werden im Plugin nicht dauerhaft gespeichert. Die letzten acht Nachrichten pro Spieler liegen nur flüchtig im Arbeitsspeicher.
+## Konfiguration und Datenschutz
+- `OPENAI_API_KEY` muss als geheime Umgebungsvariable auf dem Server gesetzt werden. Niemals den Schlüssel in GitHub, Chatnachrichten oder Java-Quellcode schreiben.
+- API-Aufrufe können Kosten verursachen. Einrichtung und Kostenkontrolle sollte ein erwachsener Serververantwortlicher übernehmen.
+- `npc-skin-player-name` ist optional und verwendet einen öffentlichen Minecraft-Spielernamen als Skin-Quelle.
 
-### Tests und Build
-- JUnit-Tests prüfen Gesprächsspeicherung, Absichtserkennung und das robuste Auslesen der Responses-API-Antworten.
-- GitHub Actions führt `gradle clean test build` mit Java 25 aus.
-- Das gebaute Plugin-JAR enthält Gson und wird als Workflow-Artefakt hochgeladen, sobald der Build erfolgreich ist.
+## Build
+- Citizens wird nur zum Kompilieren benötigt und nicht in das Plugin-JAR gepackt. Auf dem Zielserver muss eine zur Paper-Version passende Citizens-Version installiert sein.
+- JUnit-Tests prüfen Gesprächsspeicherung, Absichtserkennung und das Auslesen der Responses-API-Antworten.
+- GitHub Actions führt `gradle clean test build` mit Java 25 aus und lädt bei Erfolg das Plugin-JAR hoch.
 
-## Weiterhin nicht implementiert
-- Die fünf Profile sind noch keine echten Client-Verbindungen oder NPC-Entitäten; sie senden Antworten über den Serverchat.
-- Skin, Bewegungssteuerung und Spielerinteraktionen sind noch nicht eingebunden.
-- Die Berechtigungen für Bot-Moderation sind nur in `plugin.yml` vorbereitet; Vanish- und Ban-Funktionen existieren noch nicht.
-- Anti-Cheat-Detektoren sind noch nicht mit Live-Spielerereignissen verbunden. Keine automatischen Kicks oder Banns.
-- Der Build muss in GitHub Actions erfolgreich durchlaufen und anschließend auf einem Testserver geprüft werden.
+## Noch nicht implementiert
+- Die fünf NPCs sind sichtbare Citizens-Spieler-NPCs, aber keine echten Minecraft-Client-Spieler.
+- Automatische Bewegung, eigenes Erkunden, Bauen, Kämpfen und selbstständige Spielentscheidungen sind noch nicht implementiert.
+- Die zuvor generierte Roboter-PNG ist noch nicht als Citizens-Skin-Textur eingebunden; dafür werden signierte Skin-Texturdaten oder ein geeigneter Skin-Name benötigt.
+- Vanish- und Ban-Funktionen existieren nicht; die entsprechenden Berechtigungen sind nur vorbereitet.
+- Anti-Cheat-Detektoren sind noch nicht mit Live-Spielerereignissen verbunden.
+- Der Build und ein Ingame-Test müssen noch erfolgreich durchlaufen werden.
 
-## Build lokal
-JDK 25 und Gradle 9.2.1 installieren und im Projektordner `gradle clean test build` ausführen. Das Plugin-JAR liegt nach erfolgreichem Build unter `build/libs/`.
+## Aternos-Hinweis
+Aternos erlaubt nur Plugins aus seiner eigenen Content-Bibliothek. Ein selbst gebautes Plugin-JAR kann dort nicht einfach hochgeladen werden. Auch Citizens muss dort als kompatible Version verfügbar sein. Prüfe die installierbaren Plugins auf der Content-Seite des Servers.
 
-Details: [KI-Verhalten Version 1](docs/KI-VERHALTEN.md) und [KI-Spieler-Architektur](docs/KI-SPIELER-ARCHITEKTUR.md).
+Details: [KI-Verhalten](docs/KI-VERHALTEN.md) und [KI-Spieler-Architektur](docs/KI-SPIELER-ARCHITEKTUR.md).
