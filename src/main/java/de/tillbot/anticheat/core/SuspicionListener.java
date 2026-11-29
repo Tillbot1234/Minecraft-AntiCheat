@@ -2,11 +2,11 @@ package de.tillbot.anticheat.core;
 
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import de.tillbot.anticheat.ai.AiCore;
 import org.bukkit.Bukkit;
@@ -28,16 +28,18 @@ public final class SuspicionListener implements Listener {
     private final MovementDetector movementDetector;
     private final Set<String> protectedPlayerNames;
     private final Set<UUID> protectedPlayerIds;
+    private final double minimumTps;
     private final Map<UUID, SamplePoint> previous = new HashMap<>();
 
-    public SuspicionListener(JavaPlugin plugin, DetectionEngine engine, MovementDetector movementDetector, AiCore aiCore) {
+    public SuspicionListener(JavaPlugin plugin, DetectionEngine engine,
+                             MovementDetector movementDetector, AiCore aiCore) {
         this.plugin = plugin;
         this.engine = engine;
         this.movementDetector = movementDetector;
+        this.minimumTps = plugin.getConfig().getDouble("anti-cheat.minimum-tps", 17.0);
         Set<String> protectedNames = aiCore.getBotProfiles().stream()
                 .map(profile -> profile.getDisplayName().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
-        // The server owner's account is trusted for anti-cheat scoring, but remains bannable by admins.
         protectedNames.addAll(plugin.getConfig().getStringList("trusted-player-names").stream()
                 .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
         this.protectedPlayerNames = Set.copyOf(protectedNames);
@@ -55,18 +57,20 @@ public final class SuspicionListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
+        UUID id = player.getUniqueId();
         if (protectedPlayerNames.contains(player.getName().toLowerCase(Locale.ROOT))
-                || protectedPlayerIds.contains(player.getUniqueId())) {
-            UUID botId = player.getUniqueId();
-            previous.remove(botId);
-            movementDetector.forget(botId);
-            engine.forget(botId);
+                || protectedPlayerIds.contains(id)) {
+            previous.remove(id);
+            movementDetector.forget(id);
+            engine.forget(id);
             return;
         }
         if (event instanceof PlayerTeleportEvent) {
-            previous.remove(event.getPlayer().getUniqueId());
+            previous.remove(id);
+            movementDetector.forget(id);
             return;
         }
+
         Location from = event.getFrom();
         Location to = event.getTo();
         if (to == null || from.getWorld() == null || to.getWorld() == null
@@ -77,12 +81,11 @@ public final class SuspicionListener implements Listener {
         double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
         if (horizontalDistance < 0.001 && Math.abs(dy) < 0.001) return;
 
-        UUID id = player.getUniqueId();
         long nowMillis = System.currentTimeMillis();
         SamplePoint last = previous.put(id, new SamplePoint(to.clone(), nowMillis));
         if (last == null || !last.location.getWorld().equals(to.getWorld())) return;
+
         double elapsedTicks = Math.max(1.0, (nowMillis - last.timeMillis) / 50.0);
-        // Normalize to a 50 ms server tick so ordinary walking is not mistaken for speed hacks.
         double horizontalSpeed = horizontalDistance / elapsedTicks;
         boolean speedEffect = player.hasPotionEffect(PotionEffectType.SPEED);
         boolean levitating = player.hasPotionEffect(PotionEffectType.LEVITATION);
@@ -91,10 +94,12 @@ public final class SuspicionListener implements Listener {
         boolean gliding = player.isGliding();
         boolean swimming = player.isSwimming();
         boolean inVehicle = player.isInsideVehicle();
+        double[] tps = Bukkit.getTPS();
+        boolean serverLagging = tps.length > 0 && tps[0] < minimumTps;
 
         MovementSample sample = new MovementSample(Instant.ofEpochMilli(nowMillis),
                 horizontalSpeed, dy, player.isOnGround(), inVehicle, gliding, swimming,
-                levitating, velocityAffected, false, false, speedEffect, flightAllowed);
+                levitating, velocityAffected, false, serverLagging, speedEffect, flightAllowed);
         movementDetector.observe(id, sample).ifPresent(signal -> {
             DetectionResult result = engine.evaluate(id, signal, signal.getObservedAt());
             notifyAdmins(player, result, signal);
