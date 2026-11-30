@@ -82,4 +82,20 @@ class DetectionEngineTest {
         assertTrue(engine.getActiveResults(now.plus(Duration.ofMinutes(5))).isEmpty());
     }
 
+    @Test
+    void repeatedAlertReadsDoNotApplyTheSameDecayTwice() {
+        DetectionEngine engine = new DetectionEngine();
+        UUID player = UUID.randomUUID();
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        engine.evaluate(player, new DetectionSignal(DetectionSignal.Type.SPEED,
+                40.0, 0.5, "speed", now), now);
+
+        double afterOneMinute = engine.getActiveResults(now.plus(Duration.ofMinutes(1)))
+                .get(0).getSuspicionScore();
+        double afterRepeatedRead = engine.getActiveResults(now.plus(Duration.ofMinutes(1)))
+                .get(0).getSuspicionScore();
+        assertEquals(16.0, afterOneMinute, 0.0001);
+        assertEquals(afterOneMinute, afterRepeatedRead, 0.0001);
+    }
+
 }
