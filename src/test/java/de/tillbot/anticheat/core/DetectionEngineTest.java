@@ -52,4 +52,22 @@ class DetectionEngineTest {
         assertEquals(1, result.getEvidenceCount());
         assertEquals(1, result.getSignalTypes().size());
     }
+    @Test
+    void activeResultsAreSortedByScoreAndAreImmutableSnapshots() {
+        DetectionEngine engine = new DetectionEngine();
+        UUID lower = UUID.randomUUID();
+        UUID higher = UUID.randomUUID();
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        engine.evaluate(lower, new DetectionSignal(DetectionSignal.Type.SPEED,
+                40.0, 0.5, "speed", now), now);
+        engine.evaluate(higher, new DetectionSignal(DetectionSignal.Type.REACH,
+                80.0, 0.5, "reach", now), now);
+
+        java.util.List<DetectionResult> results = engine.getActiveResults();
+        assertEquals(2, results.size());
+        assertEquals(higher, results.get(0).getPlayerId());
+        assertEquals(lower, results.get(1).getPlayerId());
+        assertThrows(UnsupportedOperationException.class, results::clear);
+    }
+
 }
