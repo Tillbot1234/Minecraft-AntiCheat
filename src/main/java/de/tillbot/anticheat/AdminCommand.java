@@ -3,6 +3,8 @@ package de.tillbot.anticheat;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import de.tillbot.anticheat.core.DetectionEngine;
+import de.tillbot.anticheat.core.DetectionResult;
 import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -18,14 +20,18 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Explicit admin-only moderation tools. AI profiles never invoke these commands. */
 public final class AdminCommand implements CommandExecutor, TabCompleter, Listener {
     private final JavaPlugin plugin;
+    private final DetectionEngine detectionEngine;
     private final Set<UUID> vanished = new HashSet<>();
 
-    public AdminCommand(JavaPlugin plugin) { this.plugin = plugin; }
+    public AdminCommand(JavaPlugin plugin, DetectionEngine detectionEngine) {
+        this.plugin = plugin;
+        this.detectionEngine = detectionEngine;
+    }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
-            sender.sendMessage("§6/mca status | vanish | ban <Spieler> <Grund> | unban <Spieler>");
+            sender.sendMessage("§6/mca status | alerts | vanish | ban <Spieler> <Grund> | unban <Spieler>");
             return true;
         }
         switch (args[0].toLowerCase()) {
@@ -33,6 +39,26 @@ public final class AdminCommand implements CommandExecutor, TabCompleter, Listen
                 if (!sender.hasPermission("anticheat.bot.admin")) return noPermission(sender);
                 sender.sendMessage("§aMinecraftAntiCheat aktiv. §fVanish-Spieler: " + vanished.size()
                         + " | Auto-Banns: deaktiviert | Reach-Prüfung: aktiv");
+                return true;
+            }
+            case "alerts" -> {
+                if (!sender.hasPermission("anticheat.bot.admin")) return noPermission(sender);
+                java.util.List<DetectionResult> results = detectionEngine.getActiveResults();
+                if (results.isEmpty()) {
+                    sender.sendMessage("§aAktuell liegen keine aktiven Verdachtsbewertungen vor.");
+                    return true;
+                }
+                sender.sendMessage("§6[AntiCheat] Verdachtsübersicht (höchster Score zuerst):");
+                for (DetectionResult result : results) {
+                    String playerName = Bukkit.getOfflinePlayer(result.getPlayerId()).getName();
+                    if (playerName == null || playerName.isBlank()) playerName = result.getPlayerId().toString();
+                    String types = result.getSignalTypes().stream()
+                            .map(Enum::name).sorted().collect(java.util.stream.Collectors.joining(", "));
+                    sender.sendMessage("§e" + playerName + " §7— §c"
+                            + Math.round(result.getSuspicionScore()) + "/100 §7— "
+                            + result.getEvidenceCount() + " Belege §7— " + types);
+                }
+                sender.sendMessage("§7Nur Hinweise zur manuellen Prüfung; es werden keine Spieler automatisch bestraft.");
                 return true;
             }
             case "vanish" -> {
@@ -117,7 +143,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter, Listen
 
     @Override
     public java.util.List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return java.util.List.of("status", "vanish", "ban", "unban", "help");
+        if (args.length == 1) return java.util.List.of("status", "alerts", "vanish", "ban", "unban", "help");
         return java.util.Collections.emptyList();
     }
 }
