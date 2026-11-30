@@ -85,8 +85,12 @@ public final class DetectionEngine {
 
     /** Returns immutable assessment snapshots ordered from highest to lowest suspicion. */
     public synchronized List<DetectionResult> getActiveResults() {
+        return getActiveResults(Instant.now());
+    }
+
+    synchronized List<DetectionResult> getActiveResults(Instant now) {
+        if (now == null) throw new IllegalArgumentException("now is required");
         List<DetectionResult> results = new ArrayList<>();
-        Instant now = Instant.now();
         for (Map.Entry<UUID, PlayerState> entry : players.entrySet()) {
             PlayerState state = entry.getValue();
             decay(state, now);
