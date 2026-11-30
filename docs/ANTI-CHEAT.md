@@ -28,6 +28,11 @@ Die folgenden Kategorien benötigen weitere Sensorik, tiefere Paketdaten oder sp
 - **ESP / X-Ray:** Aus Serverereignissen allein nicht zuverlässig beweisbar. Möglich sind nur statistische Hinweise, etwa ungewöhnliche Erzabbau-Muster.
 - **Blink / Packet-Fly / Desync:** Benötigt Paket- und Positionskorrelation.
 
+
+## Admin-Übersicht
+
+Mit `/mca alerts` können berechtigte Admins die aktuell im Arbeitsspeicher vorhandenen Verdachtsbewertungen ansehen. Die Liste ist nach Score absteigend sortiert und zeigt Spielername (oder UUID), Score, Beleganzahl und Signalarten. Die Übersicht ist eine Momentaufnahme seit dem letzten Serverstart; sie ist kein dauerhaftes Beweisarchiv. Es werden weiterhin keine automatischen Strafen ausgelöst.
+
 ## Standardwerte
 
 Die Werte werden beim ersten Start in `plugins/MinecraftAntiCheat/config.yml` geschrieben:
