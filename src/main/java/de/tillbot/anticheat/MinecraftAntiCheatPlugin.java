@@ -57,7 +57,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
                 new CombatSuspicionListener(this, detectionEngine, reachDetector, pendingAlertQueue), this);
         getServer().getPluginManager().registerEvents(
                 new BehaviorSuspicionListener(this, detectionEngine, behaviorPatternDetector, pendingAlertQueue), this);
-        this.adminCommand = new AdminCommand(this);
+        this.adminCommand = new AdminCommand(this, detectionEngine);
         getServer().getPluginManager().registerEvents(adminCommand, this);
         if (getCommand("mca") != null) {
             getCommand("mca").setExecutor(adminCommand);
@@ -68,7 +68,7 @@ public final class MinecraftAntiCheatPlugin extends JavaPlugin {
         getLogger().info("AI chat profiles initialized: " + aiCore.getBotProfiles().size());
         getLogger().info("Movement, reach, arm-swing rate, multi-target combat and underfoot placement monitoring enabled.");
         getLogger().info("Anti-cheat thresholds loaded from config.yml; automatic bans remain disabled.");
-        getLogger().info("Admin commands available: /mca status, /mca vanish, /mca ban, /mca unban.");
+        getLogger().info("Admin commands available: /mca status, /mca alerts, /mca vanish, /mca ban, /mca unban.");
         if (getServer().getPluginManager().isPluginEnabled("Citizens")) {
             try {
                 this.npcManager = new CitizensNpcManager(this, aiCore, aiChatListener);
