@@ -1,18 +1,20 @@
 package de.tillbot.anticheat.core;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.time.Instant;
 
 /**
- * Detects repeated reach outliers using a distance already measured and
- * latency-compensated by the server adapter. It must not trust client values.
+ * Detects repeated reach outliers from server-measured distances.
+ * Latency compensation is not implemented by the current Bukkit adapter.
  */
 public final class ReachDetector {
+    private static final Duration OUTLIER_WINDOW = Duration.ofSeconds(10);
     private final int requiredOutliers;
-    private final Map<UUID, Integer> outlierCounts = new HashMap<>();
+    private final Map<UUID, PlayerReachState> states = new HashMap<>();
 
     public ReachDetector(int requiredOutliers) {
         if (requiredOutliers < 2) {
@@ -32,28 +34,44 @@ public final class ReachDetector {
             throw new IllegalArgumentException("Valid player, distances and timestamp are required");
         }
         if (serverLagging) {
-            outlierCounts.remove(attackerId);
+            states.remove(attackerId);
             return Optional.empty();
         }
 
-        int count = measuredDistance > allowedDistance
-                ? outlierCounts.getOrDefault(attackerId, 0) + 1 : 0;
-        if (count >= requiredOutliers) {
-            outlierCounts.put(attackerId, 0);
+        PlayerReachState state = states.computeIfAbsent(attackerId, ignored -> new PlayerReachState());
+        if (state.lastOutlierAt != null
+                && (observedAt.isBefore(state.lastOutlierAt)
+                || Duration.between(state.lastOutlierAt, observedAt).compareTo(OUTLIER_WINDOW) > 0)) {
+            state.count = 0;
+        }
+
+        if (measuredDistance <= allowedDistance) {
+            states.remove(attackerId);
+            return Optional.empty();
+        }
+
+        state.count++;
+        state.lastOutlierAt = observedAt;
+        if (state.count >= requiredOutliers) {
+            states.remove(attackerId);
             return Optional.of(new DetectionSignal(DetectionSignal.Type.REACH,
                     60.0, 0.60,
-                    "Wiederholte Reichweiten-Abweichung anhand serverseitig gemessener Distanzen.",
+                    "Wiederholte Reichweiten-Abweichung innerhalb von zehn Sekunden; Ping-Ausgleich fehlt.",
                     observedAt));
         }
-        outlierCounts.put(attackerId, count);
         return Optional.empty();
     }
 
     public synchronized void forget(UUID playerId) {
-        outlierCounts.remove(playerId);
+        states.remove(playerId);
     }
 
     private static boolean isFiniteNonNegative(double value) {
         return value >= 0.0 && !Double.isNaN(value) && !Double.isInfinite(value);
+    }
+
+    private static final class PlayerReachState {
+        private int count;
+        private Instant lastOutlierAt;
     }
 }
