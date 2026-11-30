@@ -9,7 +9,7 @@ softdepend: [Citizens]
 commands:
   mca:
     description: Admin tools for MinecraftAntiCheat
-    usage: /mca <status|vanish|ban|unban|help>
+    usage: /mca <status|alerts|vanish|ban|unban|help>
     permission: anticheat.bot.admin
 
 permissions:
