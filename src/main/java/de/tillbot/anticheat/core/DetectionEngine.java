@@ -86,8 +86,10 @@ public final class DetectionEngine {
     /** Returns immutable assessment snapshots ordered from highest to lowest suspicion. */
     public synchronized List<DetectionResult> getActiveResults() {
         List<DetectionResult> results = new ArrayList<>();
+        Instant now = Instant.now();
         for (Map.Entry<UUID, PlayerState> entry : players.entrySet()) {
             PlayerState state = entry.getValue();
+            decay(state, now);
             if (state.evidenceCount > 0 && state.score > 0.0) {
                 results.add(result(entry.getKey(), state, state.lastAction, state.lastExplanation));
             }
@@ -110,9 +112,12 @@ public final class DetectionEngine {
         long minutes = elapsed.toMinutes();
         if (minutes > 0) state.score *= Math.pow(0.80, minutes);
         if (elapsed.compareTo(EVIDENCE_WINDOW) >= 0) {
+            state.score = 0.0;
             state.evidenceCount = 0;
             state.signalTypes.clear();
             state.lastSignalByType.clear();
+            state.lastAction = DetectionResult.Action.NONE;
+            state.lastExplanation = "Belege sind abgelaufen.";
         }
     }
 
