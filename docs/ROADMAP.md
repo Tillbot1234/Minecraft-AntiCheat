@@ -4,8 +4,8 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 
 ## Bereits implementiert
 
-- [x] Server-seitige Hinweise für Speed und Fly
-- [x] Reach-Hinweise anhand serverseitiger Hitbox-Messung
+- [x] Server-seitige Hinweise für Speed und Fly (Bewegungsdistanzen pro verstrichenem Tick normalisiert)
+- [x] Reach-Hinweise anhand serverseitiger Hitbox-Messung mit 10-Sekunden-Belegfenster
 - [x] Autoclicker-, KillAura-Muster- und Scaffold-Heuristiken
 - [x] FastPlace- und FastBreak-Ereignisraten-Hinweise
 - [x] Verdachtsscore mit Zeitverfall, Belegfenster und Cooldown
@@ -23,6 +23,7 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 - [x] Unit-Tests für Score-Grenzen, Cooldown, Belegablauf, Sortierung und wiederholtes Lesen ohne doppelte Score-Abwertung ergänzt
 - [ ] FastBreak kontextabhängiger machen (Werkzeug, Effekte, Blockhärte und Spielmodus)
 - [ ] Konfiguration und Dokumentation mit dem tatsächlich getesteten Paper-Build abgleichen
+- [ ] Sprungverstärkung und weitere legitime Bewegungsmodifikatoren bei Fly-Grenzwerten berücksichtigen
 - [ ] Nach dem letzten Code-Commit einen grünen CI-Build abwarten, Release-Artefakt herunterladen und SHA-256-Prüfsumme dokumentieren
 
 ## Priorität 2 – Erkennungsabdeckung
