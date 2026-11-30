@@ -38,11 +38,14 @@ Die echten Clients können aktuell chatten und sich wiederverbinden. Autonomes B
 - Movement- und Reach-Schwellenwerte sind erste Heuristiken und müssen auf dem konkreten Server getestet und kalibriert werden.
 
 ## 5. Admin-Befehle
-Mit OP bzw. den passenden Berechtigungen:
+Mit den passenden Berechtigungen:
 - `/mca status` – Plugin-Status und Moderationsmodus
+- `/mca alerts` – nach Verdachtsscore sortierte Übersicht der aktiven Hinweise (Spieler, Score, Beleganzahl und Signalarten)
 - `/mca vanish` – eigenen Spieler für normale Spieler verbergen; andere Admins sehen ihn weiterhin
 - `/mca ban <Spieler> <Grund>` – manueller Bann
 - `/mca unban <Spieler>` – manueller Entbann
+
+`anticheat.bot.admin` ist standardmäßig OP zugewiesen und erlaubt Status/Alerts. `anticheat.bot.vanish` ist separat als Unterberechtigung definiert. Manuelles Bannen/Entbannen erfordert zusätzlich die explizite Berechtigung `anticheat.bot.ban` (standardmäßig nicht erteilt).
 
 Die Bot-Profile haben keine OP-Rechte und können diese Befehle nicht selbst ausführen. Die fünf RechnerBot-Namen sowie konfigurierte vertrauenswürdige Namen/UUIDs werden von der Verdachtserkennung ausgenommen; manuelle Admin-Banns bleiben möglich.
 
