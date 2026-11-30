@@ -20,6 +20,17 @@ class MovementDetectorTest {
     }
 
     @Test
+    void requiresRepeatedVerticalRiseSamplesBeforeFlySignal() {
+        MovementDetector detector = new MovementDetector(0.8, 0.6, 2);
+        UUID player = UUID.randomUUID();
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        assertTrue(detector.observe(player, sample(now, 0.1, 0.4, false, false, false)).isEmpty());
+        assertEquals(DetectionSignal.Type.FLY,
+                detector.observe(player, sample(now.plusMillis(50), 0.1, 0.7, false, false, false))
+                        .orElseThrow().getType());
+    }
+
+    @Test
     void ignoresAndResetsSamplesDuringLagOrExemptMovement() {
         MovementDetector detector = new MovementDetector(0.3, 0.6, 2);
         UUID player = UUID.randomUUID();
