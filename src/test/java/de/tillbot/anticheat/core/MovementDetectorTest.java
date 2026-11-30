@@ -25,8 +25,10 @@ class MovementDetectorTest {
         UUID player = UUID.randomUUID();
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
         assertTrue(detector.observe(player, sample(now, 0.1, 0.4, false, false, false)).isEmpty());
+        assertTrue(detector.observe(player,
+                sample(now.plusMillis(50), 0.1, 0.7, false, false, false)).isEmpty());
         assertEquals(DetectionSignal.Type.FLY,
-                detector.observe(player, sample(now.plusMillis(50), 0.1, 0.7, false, false, false))
+                detector.observe(player, sample(now.plusMillis(100), 0.1, 0.7, false, false, false))
                         .orElseThrow().getType());
     }
 
