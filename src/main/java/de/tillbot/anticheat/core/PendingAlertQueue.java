@@ -42,10 +42,26 @@ public final class PendingAlertQueue implements Listener {
         try {
             Files.createDirectories(file.getParent());
             String encoded = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
-            Files.writeString(file, encoded + System.lineSeparator(), StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            List<String> existing = Files.exists(file)
+                    ? Files.readAllLines(file, StandardCharsets.UTF_8) : new ArrayList<>();
+            existing.add(encoded);
+            replaceAtomically(String.join(System.lineSeparator(), existing)
+                    + System.lineSeparator());
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not persist an owner alert: " + exception.getMessage());
+        }
+    }
+
+    /** Writes a complete replacement before swapping it into place to avoid partial queue files. */
+    private void replaceAtomically(String content) throws IOException {
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.writeString(temporary, content, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+        try {
+            Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException exception) {
+            Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
@@ -64,7 +80,7 @@ public final class PendingAlertQueue implements Listener {
                 }
             }
             if (validLines.isEmpty()) {
-                Files.writeString(file, "", StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+                replaceAtomically("");
                 return;
             }
             event.getPlayer().sendMessage("§6[AntiCheat] §eDu hast " + validLines.size()
