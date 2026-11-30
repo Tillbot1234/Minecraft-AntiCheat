@@ -73,22 +73,24 @@ public final class SuspicionListener implements Listener {
             return;
         }
 
-        Location from = event.getFrom();
         Location to = event.getTo();
-        if (to == null || from.getWorld() == null || to.getWorld() == null
-                || !from.getWorld().equals(to.getWorld())) return;
-        double dx = to.getX() - from.getX();
-        double dz = to.getZ() - from.getZ();
-        double dy = to.getY() - from.getY();
-        double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
-        if (horizontalDistance < 0.001 && Math.abs(dy) < 0.001) return;
+        if (to == null || to.getWorld() == null) return;
 
         long nowMillis = System.currentTimeMillis();
         SamplePoint last = previous.put(id, new SamplePoint(to.clone(), nowMillis));
-        if (last == null || !last.location.getWorld().equals(to.getWorld())) return;
+        if (last == null || last.location.getWorld() == null
+                || !last.location.getWorld().equals(to.getWorld())) return;
 
-        double elapsedTicks = Math.max(1.0, (nowMillis - last.timeMillis) / 50.0);
-        double horizontalSpeed = horizontalDistance / elapsedTicks;
+        // Measure the full displacement since the previous sample, not just this event's from/to delta.
+        double dx = to.getX() - last.location.getX();
+        double dz = to.getZ() - last.location.getZ();
+        double dy = to.getY() - last.location.getY();
+        long elapsedMillis = Math.max(1L, nowMillis - last.timeMillis);
+        double elapsedTicks = Math.max(1.0, elapsedMillis / 50.0);
+        double horizontalSpeedPerTick = Math.sqrt(dx * dx + dz * dz) / elapsedTicks;
+        double verticalRisePerTick = dy / elapsedTicks;
+        if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001 && Math.abs(dz) < 0.001) return;
+
         boolean speedEffect = player.hasPotionEffect(PotionEffectType.SPEED);
         boolean levitating = player.hasPotionEffect(PotionEffectType.LEVITATION);
         boolean velocityAffected = player.getVelocity().lengthSquared() > 0.04;
@@ -100,8 +102,9 @@ public final class SuspicionListener implements Listener {
         boolean serverLagging = tps.length > 0 && tps[0] < minimumTps;
 
         MovementSample sample = new MovementSample(Instant.ofEpochMilli(nowMillis),
-                horizontalSpeed, dy, player.isOnGround(), inVehicle, gliding, swimming,
-                levitating, velocityAffected, false, serverLagging, speedEffect, flightAllowed);
+                horizontalSpeedPerTick, verticalRisePerTick, player.isOnGround(),
+                inVehicle, gliding, swimming, levitating, velocityAffected,
+                false, serverLagging, speedEffect, flightAllowed);
         movementDetector.observe(id, sample).ifPresent(signal -> {
             DetectionResult result = engine.evaluate(id, signal, signal.getObservedAt());
             notifyAdmins(player, result, signal);
