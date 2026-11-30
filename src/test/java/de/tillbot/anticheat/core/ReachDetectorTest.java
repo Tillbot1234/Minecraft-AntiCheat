@@ -29,6 +29,15 @@ class ReachDetectorTest {
     }
 
     @Test
+    void outliersMustOccurWithinTenSeconds() {
+        ReachDetector detector = new ReachDetector(2);
+        UUID player = UUID.randomUUID();
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        assertTrue(detector.observe(player, 4.0, 3.2, false, now).isEmpty());
+        assertTrue(detector.observe(player, 4.0, 3.2, false, now.plusSeconds(11)).isEmpty());
+    }
+
+    @Test
     void rejectsInvalidMeasurements() {
         ReachDetector detector = new ReachDetector(2);
         assertThrows(IllegalArgumentException.class, () ->
