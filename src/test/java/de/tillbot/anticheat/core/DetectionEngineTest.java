@@ -63,11 +63,23 @@ class DetectionEngineTest {
         engine.evaluate(higher, new DetectionSignal(DetectionSignal.Type.REACH,
                 80.0, 0.5, "reach", now), now);
 
-        java.util.List<DetectionResult> results = engine.getActiveResults();
+        java.util.List<DetectionResult> results = engine.getActiveResults(now);
         assertEquals(2, results.size());
         assertEquals(higher, results.get(0).getPlayerId());
         assertEquals(lower, results.get(1).getPlayerId());
         assertThrows(UnsupportedOperationException.class, results::clear);
+    }
+
+    @Test
+    void activeResultsExpireWhenViewedAfterEvidenceWindow() {
+        DetectionEngine engine = new DetectionEngine();
+        UUID player = UUID.randomUUID();
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        engine.evaluate(player, new DetectionSignal(DetectionSignal.Type.SPEED,
+                60.0, 0.75, "speed", now), now);
+
+        assertEquals(1, engine.getActiveResults(now).size());
+        assertTrue(engine.getActiveResults(now.plus(Duration.ofMinutes(5))).isEmpty());
     }
 
 }
