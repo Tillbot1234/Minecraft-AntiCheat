@@ -143,7 +143,34 @@ public final class AdminCommand implements CommandExecutor, TabCompleter, Listen
 
     @Override
     public java.util.List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return java.util.List.of("status", "alerts", "vanish", "ban", "unban", "help");
+        if (args.length == 1) {
+            java.util.List<String> suggestions = new java.util.ArrayList<>();
+            if (sender.hasPermission("anticheat.bot.admin")) {
+                suggestions.add("status");
+                suggestions.add("alerts");
+                suggestions.add("help");
+            }
+            if (sender.hasPermission("anticheat.bot.vanish")) suggestions.add("vanish");
+            if (sender.hasPermission("anticheat.bot.admin")
+                    && sender.hasPermission("anticheat.bot.ban")) {
+                suggestions.add("ban");
+                suggestions.add("unban");
+            }
+            return suggestions.stream()
+                    .filter(value -> value.startsWith(args[0].toLowerCase(java.util.Locale.ROOT)))
+                    .toList();
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("ban")
+                || args[0].equalsIgnoreCase("unban"))
+                && sender.hasPermission("anticheat.bot.admin")
+                && sender.hasPermission("anticheat.bot.ban")) {
+            return Bukkit.getOnlinePlayers().stream()
+                    .map(Player::getName)
+                    .filter(name -> name.toLowerCase(java.util.Locale.ROOT)
+                            .startsWith(args[1].toLowerCase(java.util.Locale.ROOT)))
+                    .sorted()
+                    .toList();
+        }
         return java.util.Collections.emptyList();
     }
 }
