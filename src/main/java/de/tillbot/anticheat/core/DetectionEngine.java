@@ -56,6 +56,7 @@ public final class DetectionEngine {
         state.signalTypes.add(signal.getType());
         state.lastSignalByType.put(signal.getType(), now);
         state.lastUpdated = now;
+        state.lastDecayAt = now;
         state.lastDescription = signal.getDescription();
 
         DetectionResult.Action action = DetectionResult.Action.NONE;
@@ -112,10 +113,14 @@ public final class DetectionEngine {
 
     private void decay(PlayerState state, Instant now) {
         if (state.lastUpdated == null || now.isBefore(state.lastUpdated)) return;
-        Duration elapsed = Duration.between(state.lastUpdated, now);
-        long minutes = elapsed.toMinutes();
-        if (minutes > 0) state.score *= Math.pow(0.80, minutes);
-        if (elapsed.compareTo(EVIDENCE_WINDOW) >= 0) {
+        Duration sinceEvidence = Duration.between(state.lastUpdated, now);
+        Instant decayBase = state.lastDecayAt == null ? state.lastUpdated : state.lastDecayAt;
+        long minutes = Duration.between(decayBase, now).toMinutes();
+        if (minutes > 0) {
+            state.score *= Math.pow(0.80, minutes);
+            state.lastDecayAt = decayBase.plus(Duration.ofMinutes(minutes));
+        }
+        if (sinceEvidence.compareTo(EVIDENCE_WINDOW) >= 0) {
             state.score = 0.0;
             state.evidenceCount = 0;
             state.signalTypes.clear();
@@ -133,6 +138,7 @@ public final class DetectionEngine {
         private final Map<DetectionSignal.Type, Instant> lastSignalByType =
                 new EnumMap<>(DetectionSignal.Type.class);
         private Instant lastUpdated;
+        private Instant lastDecayAt;
         private String lastDescription = "";
         private DetectionResult.Action lastAction = DetectionResult.Action.NONE;
         private String lastExplanation = "Noch keine Bewertung.";
