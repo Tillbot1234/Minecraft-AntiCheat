@@ -5,7 +5,8 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 ## Bereits implementiert
 
 - [x] Server-seitige Hinweise für Speed und Fly (Bewegungsdistanzen pro verstrichenem Tick normalisiert)
-- [x] Reach-Hinweise anhand serverseitiger Hitbox-Messung mit 10-Sekunden-Belegfenster
+- [x] Unit-Tests für wiederholte vertikale Bewegungsanomalien ergänzt
+- [x] Reach-Hinweise anhand serverseitiger Hitbox-Messung mit 10-Sekunden-Belegfenster und Unit-Test
 - [x] Autoclicker-, KillAura-Muster- und Scaffold-Heuristiken
 - [x] FastPlace- und FastBreak-Ereignisraten-Hinweise
 - [x] Verdachtsscore mit Zeitverfall, Belegfenster und Cooldown
@@ -24,7 +25,9 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 - [ ] FastBreak kontextabhängiger machen (Werkzeug, Effekte, Blockhärte und Spielmodus)
 - [ ] Konfiguration und Dokumentation mit dem tatsächlich getesteten Paper-Build abgleichen
 - [ ] Sprungverstärkung und weitere legitime Bewegungsmodifikatoren bei Fly-Grenzwerten berücksichtigen
-- [ ] Nach dem letzten Code-Commit einen grünen CI-Build abwarten, Release-Artefakt herunterladen und SHA-256-Prüfsumme dokumentieren
+- [x] Letzter Gesamtbuild erfolgreich: GitHub Actions Run 110 (Java-Kompilierung, Tests, Plugin-Build und Artefakt-Upload)
+- [x] Workflow-Artefakt `minecraft-anticheat-plugin` erstellt; SHA-256 des ZIP-Artefakts: `c04ba0691e1b02b9d9bb04d2c66a86a333fa86f9005e864c21cece6b9e02e928`
+- [ ] JAR aus dem ZIP herunterladen und separate SHA-256-Prüfsumme der JAR dokumentieren
 
 ## Priorität 2 – Erkennungsabdeckung
 
@@ -41,6 +44,7 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 - [ ] Externe Mineflayer-Clients separat testen (eigene Java-Konten und externer Host erforderlich)
 - [ ] Aternos-Kompatibilität anhand der tatsächlich angebotenen Server-/Plugin-Version prüfen
 - [ ] Performance und Fehlalarmquote auf einem echten Paper-Testserver beobachten
+- [ ] JAR auf dem Zielserver starten und Befehle, Warnungen sowie Neustartverhalten live prüfen
 
 ## Grenzen und Release-Kriterien
 
