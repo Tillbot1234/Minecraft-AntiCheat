@@ -17,13 +17,13 @@ Diese Liste unterscheidet zwischen implementiert, teilweise implementiert und no
 
 ## Priorität 1 – vor dem Release
 
-- [ ] CI-Lauf für `/mca alerts` vollständig erfolgreich abschließen
-- [ ] Berechtigungen und Tab-Completion der Admin-Befehle prüfen
-- [ ] Offline-Warteschlange gegen fehlerhafte Einträge und Neustart-Szenarien härten
-- [ ] Mehr Unit-Tests für Verdachtsscore, Ablauf und Grenzwerte
+- [x] CI-Lauf für `/mca alerts` erfolgreich (GitHub Actions Run 92)
+- [x] Admin-Berechtigungen geprüft; Tab-Completion zeigt nur erlaubte Befehle und passende Online-Spieler
+- [x] Offline-Warteschlange nutzt vollständige temporäre Datei und atomaren Austausch beim Speichern und Leeren
+- [x] Unit-Tests für Score-Grenzen, Cooldown, Belegablauf, Sortierung und wiederholtes Lesen ohne doppelte Score-Abwertung ergänzt
 - [ ] FastBreak kontextabhängiger machen (Werkzeug, Effekte, Blockhärte und Spielmodus)
 - [ ] Konfiguration und Dokumentation mit dem tatsächlich getesteten Paper-Build abgleichen
-- [ ] Release-Artefakt bauen und Prüfsumme dokumentieren
+- [ ] Nach dem letzten Code-Commit einen grünen CI-Build abwarten, Release-Artefakt herunterladen und SHA-256-Prüfsumme dokumentieren
 
 ## Priorität 2 – Erkennungsabdeckung
 
