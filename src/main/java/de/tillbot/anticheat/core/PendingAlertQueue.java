@@ -86,7 +86,7 @@ public final class PendingAlertQueue implements Listener {
             event.getPlayer().sendMessage("§6[AntiCheat] §eDu hast " + validLines.size()
                     + " gespeicherte Verdachtsmeldung(en):");
             for (String message : validLines) event.getPlayer().sendMessage("§c" + message);
-            Files.writeString(file, "", StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+            replaceAtomically("");
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not deliver pending alerts: " + exception.getMessage());
         }
