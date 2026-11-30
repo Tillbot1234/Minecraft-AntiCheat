@@ -2,10 +2,13 @@ package de.tillbot.anticheat.core;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -75,7 +78,22 @@ public final class DetectionEngine {
             explanation = "Auffälligkeit erkannt; weiter beobachten, noch keine Strafe.";
         }
 
+        state.lastAction = action;
+        state.lastExplanation = explanation;
         return result(playerId, state, action, explanation);
+    }
+
+    /** Returns immutable assessment snapshots ordered from highest to lowest suspicion. */
+    public synchronized List<DetectionResult> getActiveResults() {
+        List<DetectionResult> results = new ArrayList<>();
+        for (Map.Entry<UUID, PlayerState> entry : players.entrySet()) {
+            PlayerState state = entry.getValue();
+            if (state.evidenceCount > 0 && state.score > 0.0) {
+                results.add(result(entry.getKey(), state, state.lastAction, state.lastExplanation));
+            }
+        }
+        results.sort(Comparator.comparingDouble(DetectionResult::getSuspicionScore).reversed());
+        return List.copyOf(results);
     }
 
     private DetectionResult result(UUID playerId, PlayerState state,
@@ -107,5 +125,7 @@ public final class DetectionEngine {
                 new EnumMap<>(DetectionSignal.Type.class);
         private Instant lastUpdated;
         private String lastDescription = "";
+        private DetectionResult.Action lastAction = DetectionResult.Action.NONE;
+        private String lastExplanation = "Noch keine Bewertung.";
     }
 }
