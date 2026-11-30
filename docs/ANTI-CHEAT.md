@@ -7,8 +7,8 @@ Das Plugin kombiniert serverseitige Bewegungs-, Kampf- und Verhaltenssignale. Es
 | Kategorie | Methode | Aussagekraft / Einschränkung |
 |---|---|---|
 | Speed | Wiederholte auffällige horizontale Bewegung | Heuristik; Effekte, Knockback und Serverlast beeinflussen Werte |
-| Fly | Wiederholte ungewöhnliche Aufwärtsbewegung | Heuristik; nicht alle Flugarten werden zuverlässig erfasst |
-| Reach | Servermessung von Augenposition zur nächsten Stelle der Ziel-Hitbox | Noch ohne individuellen Ping-/Rollback-Ausgleich |
+| Fly | Wiederholte ungewöhnliche Aufwärtsbewegung pro normalisiertem Tick | Heuristik; nicht alle Flugarten werden zuverlässig erfasst |
+| Reach | Servermessung von Augenposition zur nächsten Stelle der Ziel-Hitbox; mehrere Ausreißer innerhalb von 10 Sekunden | Noch ohne individuellen Ping-/Rollback-Ausgleich; nur Hinweis |
 | Autoclicker | Sehr hohe Anzahl von Armschwüngen im Zwei-Sekunden-Fenster | Kann schnelle legitime Eingaben nicht sicher von Makros unterscheiden |
 | KillAura-Muster | Sehr schneller Wechsel zwischen mehreren PvP-Zielen | Nur ein auffälliges Zielwechselmuster, keine sichere KillAura-Erkennung |
 | Scaffold-Muster | Mehrere Blöcke direkt unter dem Spieler in kurzer Folge | Kann legitimes Hochbauen auslösen; deshalb nur Admin-Hinweis |
@@ -40,7 +40,7 @@ Die Werte werden beim ersten Start in `plugins/MinecraftAntiCheat/config.yml` ge
 | Einstellung | Standard | Bedeutung |
 |---|---:|---|
 | `anti-cheat.movement.max-horizontal-speed` | `0.36` | Grenzwert für horizontale Bewegung pro normalisiertem Tick |
-| `anti-cheat.movement.max-vertical-rise` | `0.65` | Grenzwert für einen Aufwärtsimpuls |
+| `anti-cheat.movement.max-vertical-rise` | `0.65` | Grenzwert für einen Aufwärtsimpuls pro normalisiertem Tick |
 | `anti-cheat.movement.required-samples` | `3` | Aufeinanderfolgende auffällige Messungen |
 | `anti-cheat.reach.allowed-distance` | `3.25` | Erlaubte Distanz in Blöcken zur Ziel-Hitbox |
 | `anti-cheat.reach.required-outliers` | `3` | Auffällige Treffer vor einem Reach-Signal |
@@ -49,6 +49,8 @@ Die Werte werden beim ersten Start in `plugins/MinecraftAntiCheat/config.yml` ge
 ## Schutz vor Fehlalarmen
 
 - Teleports setzen die Bewegungsfolge zurück.
+- Bewegungsdistanzen werden zwischen aufeinanderfolgenden Samples gemessen und auf verstrichene Ticks normalisiert; dadurch hängen Grenzwerte weniger von der Event-Häufigkeit ab.
+- Reach-Ausreißer müssen innerhalb von zehn Sekunden auftreten; normale Treffer, niedrige TPS und Spieleraustritte setzen die Folge zurück.
 - Fahrzeuge, Fliegen, Elytra, Schwimmen, Levitation, starke externe Velocity und niedrige TPS werden bei der Bewegungsbewertung ausgenommen.
 - Bei niedrigen TPS werden Reach-Ausreißer zurückgesetzt statt gewertet.
 - Gleichartige Signale werden kurz zusammengefasst; der Score fällt mit der Zeit und Belege laufen aus.
